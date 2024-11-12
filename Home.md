@@ -4,4 +4,4 @@ This wiki is a collection product and design documentation for the organization.
 
 # Projects
 
-* [[Data Repository]]
+* [[Data Warehouse]]
