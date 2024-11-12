@@ -1,5 +1,3 @@
-# Architecture #
-
 ### Overview ###
 
 At a high level, the data warehouse consists a three main components: an ingest process, the warehouse, and front end interfaces. Supporting components include orchestration and validation, an editorial interface, and monitoring and logging. Here is an overview of the system with a link to the [latest architecture diagram](https://drive.google.com/file/d/1Wa9pcrtSHO6Ker1VGj-Ab4HYA98e1nt-/view?usp=drive_link):
