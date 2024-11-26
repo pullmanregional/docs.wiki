@@ -8,4 +8,4 @@ The Pullman Regional Data Warehouse (PRW) is a web-based application providing t
 
 ## Operations
 
-* [[Administration|PRW Administration]]
+* [[DB Administration|DB Administration]]
