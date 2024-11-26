@@ -6,7 +6,7 @@ Login to the [[cloud interface|https://app.prefect.cloud/auth/sign-in]] using th
 
 Workers are deployed in local data center. We currently use a single [[daemonized worker process|https://docs.prefect.io/v3/deploy/daemonize-processes]] that is assigned to a single Work Pool named `ingest`.
 
-#### Initial setup ####
+### Initial setup ###
 
 * Create a new user account, `prefect`
 * Ensure network share access. `mount` is currently run interactively each time the server reset using `/home/prefect/bin/mount-filegroup`. See [[Ubuntu Docs|https://ubuntu.com/server/docs/how-to-mount-cifs-shares-permanently]] to set up auto-mount.
@@ -16,10 +16,21 @@ Workers are deployed in local data center. We currently use a single [[daemonize
   ```
 * Follow Prefect's [[Daemonize worker processes|https://docs.prefect.io/v3/deploy/daemonize-processes]] instructions through [[Setting up a systemd service for a Prefect worker|https://docs.prefect.io/v3/deploy/daemonize-processes#setting-up-a-systemd-service-for-a-prefect-worker]]. Do not set up a service for .serve.
 
-#### Create a new deployment ####
+* Ingest Process Requirements. The processes (i.e. [[Prefect Flows|https://docs-2.prefect.io/latest/concepts/flows/]]) executed by the Prefect Worker will run in the same environment as the Worker as the user `prefect` .
+
+  These are the current requirements to be installed with `apt-get`:
+
+  * `python3`, `git`
+  * `mssql-tools18`, `msodbcsql18`: required to connect to Azure SQL. See [[MS Docs|https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&tabs=ubuntu18-install%2Cubuntu17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline]] for more instructions.
+
+  These Python requirements should be installed using `pip install`:
+
+  * `pipenv`
+
+### Create a new deployment ###
 
 A [[deployment|https://docs.prefect.io/v3/deploy/index]] in Prefect is more or less equivalent a scheduled process.
 
 * Deployment definitions live in the `prh-warehouse` repo
 * Deployments can created/updated from anywhere by executing the `prh-warehouse/prefect/deploy_*.py` scripts
-* The Prefect Worker process continues to poll the Prefect Server. It will detect and execute the new deployment by its schedule.
+* The Prefect Worker process continuously polls the Prefect Server. It will detect and execute the new deployment by its schedule.
