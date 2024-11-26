@@ -1,4 +1,4 @@
-## Specific Task Recipes:
+## Recipes for Specific Tasks:
 
 * Add a user to the database *(see this [[StackOverflow answer|https://stackoverflow.com/questions/19094970/how-do-i-create-a-new-user-in-a-sql-azure-database]])*:
 
