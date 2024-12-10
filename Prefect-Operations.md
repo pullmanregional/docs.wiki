@@ -9,12 +9,35 @@ Workers are deployed in local data center. We currently use a single [[daemonize
 ### Initial setup ###
 
 * Create a new user account, `prefect`
+  ```
+  sudo groupadd prefect
+  sudo useradd -m -g prefect -G prefect prefect
+  sudo passwd -l prefect   # Disable password-based login
+  ```
 * Ensure network share access. `mount` is currently run interactively each time the server reset using `/home/prefect/bin/mount-filegroup`. See [[Ubuntu Docs|https://ubuntu.com/server/docs/how-to-mount-cifs-shares-permanently]] to set up auto-mount.
   ```
   sudo apt-get install cifs-utils
+  mkdir /home/prefect/<mount-point-for-share>
   mount -t cifs -o ro,username='<user-with-access>' //<share-ip>/<path-to-share> /home/prefect/<mount-point-for-share>
   ```
 * Follow Prefect's [[Daemonize worker processes|https://docs.prefect.io/v3/deploy/daemonize-processes]] instructions through [[Setting up a systemd service for a Prefect worker|https://docs.prefect.io/v3/deploy/daemonize-processes#setting-up-a-systemd-service-for-a-prefect-worker]]. Do not set up a service for .serve.
+  ```
+  # Install pyenv to manage Python versions and install python 3. Update .bash_profile per instructions.
+  curl https://pyenv.run | bash
+  pyenv install 3
+  pyenv global 3
+
+  # Install rust, which is required for prefect
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+  
+  # Install and login to prefect
+  pip install prefect
+  prefect cloud login -k YOUR_API_KEY
+
+  # Clone the main repository and install worker service.
+  # See prh-warehouse/prefect/prefect-worker-ingest.service, which implements instructions in the Prefect 3 documentation
+  git clone https://github.com/pullmanregional/prh-warehouse.git
+  ```
 
 * Ingest Process Requirements. The processes (i.e. [[Prefect Flows|https://docs-2.prefect.io/latest/concepts/flows/]]) executed by the Prefect Worker will run in the same environment as the Worker as the user `prefect` .
 
@@ -24,9 +47,10 @@ Workers are deployed in local data center. We currently use a single [[daemonize
   * `mssql-tools18`, `msodbcsql18`: required to connect to Azure SQL. See [[MS Docs|https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&tabs=ubuntu18-install%2Cubuntu17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline]] for more instructions.
 
   These Python requirements should be installed using `pip install`:
-
-  * `pipenv`
-
+  ```
+  pip install pipenv
+  ```
+ 
 ### Create a new deployment ###
 
 A [[deployment|https://docs.prefect.io/v3/deploy/index]] in Prefect is more or less equivalent a scheduled process.
