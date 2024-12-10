@@ -48,12 +48,12 @@ Workers are deployed in local data center. We currently use a single [[daemonize
 
   These Python requirements should be installed using `pip install`:
   ```
-  pip install pipenv python-dotenv prefect-shell prefect-github
+  pip install pipenv python-dotenv prefect-shell prefect-github prefect-aws
   ```
  
 ### Create a new deployment ###
 
-A [[deployment|https://docs.prefect.io/v3/deploy/index]] in Prefect is more or less equivalent a scheduled process.
+A [[deployment|https://docs.prefect.io/v3/deploy/index]] in Prefect is equivalent a scheduled process, like a cron job.
 
 * Deployment definitions live in the `prh-warehouse` repo
 * Deployments can created/updated from anywhere by executing the `prh-warehouse/prefect/deploy_*.py` scripts
