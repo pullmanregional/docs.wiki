@@ -1,6 +1,6 @@
 ## Dependencies ##
 
-Because the ingest process is executed by a Prefect Worker, the ingest execution environment is the user's environment. Dependencies should be installed into the system python for the user, `prefect`, who owns the Prefect Worker process.
+Because the ingest process is executed by a Prefect Worker, the user's environment is the ingest execution environment. Dependencies should be installed into the system python for the user, `prefect`, who owns the Prefect Worker process.
 
 Dependencies are managed in [`prh-warehouse/prefect/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/Pipfile) and should be installed using `pipenv`:
 ```
