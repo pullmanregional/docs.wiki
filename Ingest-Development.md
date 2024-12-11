@@ -41,6 +41,12 @@ Stage 3 subflows, which create application-specific datamarts, are co-located wi
 
 The multiple levels of indirection through Prefect Deployment > Prefect Server > Prefect Worker > Ingest Flow > Staged Subflows > Scripts makes tracking environments and secrets difficult. Here is a complete table:
 
-| Content | Location | Example |
+| Content | Location | Notes |
 | :--- | :--- | :--- |
-| Secrets | Prefect Server | GitHub credentials, ODBC connection string | 
+| Secrets | [Prefect Secret Blocks](https://docs.prefect.io/v3/develop/blocks#built-in-blocks) | eg. GitHub credentials, ODBC connection string | 
+| Prefect deployment script | None | Can be run anywhere after logged into Prefect Cloud. Does not depend on external env. |
+| Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) | `PIPENV_CUSTOM_VENV_NAME`, `PRW_ENCOUNTERS_SOURCE_DIR` |
+
+#### Virtual Environments ####
+
+The main ingest flow and most subflows are run in virtual environments managed by `pipenv`.
