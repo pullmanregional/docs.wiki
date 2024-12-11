@@ -48,7 +48,7 @@ The multiple levels of indirection through Prefect Deployment → Prefect Server
 | Prefect Worker | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` | Runs python from pyenv shim, which was set up interactively under the `prefect` user |
 | Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) |  |
 | Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) | eg. `PIPENV_CUSTOM_VENV_NAME`, which defines the virtual environment name |
-| Application specific subflows | Each application, in `prefect/.env` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect)
+| Datamart (ie. application-specific) subflows | Each application, in `prefect/.env` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect)
 
 #### Virtual Environments for Datamart Ingest ####
 
