@@ -48,7 +48,7 @@ Workers are deployed in local data center. We currently use a single [[daemonize
 
   These Python requirements should be installed using `pip install`:
   ```
-  pip install pipenv python-dotenv prefect-shell prefect-github prefect-aws
+  pip install pipenv python-dotenv prefect prefect-shell prefect-github prefect-aws
   ```
  
 ### Create a new deployment ###
