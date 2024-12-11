@@ -50,13 +50,12 @@ The multiple levels of indirection through Prefect Deployment → Prefect Server
 | Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) | eg. `PIPENV_CUSTOM_VENV_NAME`, which defines the virtual environment name |
 | Application specific subflows | Each application, in `prefect/.env` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect)
 
-#### Virtual Environments ####
+#### Virtual Environments for Datamart Ingest ####
 
-Most of the non-prefect specific ingest scripts, like the ones under [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest), are run in virtual environments managed by `pipenv`
+Most of the non-prefect specific ingest scripts (including the stage 1 and 2 scripts under [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest)), are run in virtual environments managed by `pipenv`. This is the case for the Prefect subflows that create application-specific datamarts.
 
-* Requires an initialization step: `pipenv install`
-* By default:
-  * `pipenv` creates a venv based on the path
+The require an initialization step: `pipenv install`:
+  * By default, `pipenv` creates a venv based on the path
   * Application specific subflows clone the source repository to a temporary location, which would mean a new venv is created and persisted for each subflow execution
-  * To ensure the venv is reused, the environmental variable `PIPENV_CUSTOM_VENV_NAME` is defined in the application's `prefect/.env` file
-  * the `prefect/.venv` file is loaded by calling [`load_dotenv()`](https://github.com/theskumar/python-dotenv?tab=readme-ov-file#getting-started) in the Prefect subflow, `prefect/prefect_*.py`, prior to executing the actual ingest script `prefect/ingest_*.py`.
+  * To reuse the venv, the environmental variable [`PIPENV_CUSTOM_VENV_NAME`](https://pipenv.pypa.io/en/latest/virtualenv.html) is defined in the application's `prefect/.env` file
+  * `prefect/.venv` is loaded by calling [`load_dotenv()`](https://github.com/theskumar/python-dotenv?tab=readme-ov-file#getting-started) in each the Prefect subflow, `prefect/prefect_*.py`, before calling the actual ingest script `prefect/ingest_*.py`.
