@@ -34,19 +34,29 @@ Stage 1 and 2 are primarily located in [`prh-warehouse/ingest`](https://github.c
 Stage 3 subflows, which create application-specific datamarts, are co-located with the target application.
 * For examples, look in the `prefect/` directories within [individual Streamlit projects](https://github.com/pullmanregional/streamlit)
 * The subflows follow the same pattern as those in stage 1 and 2:
-  * The Prefect flow defined under `prefect/` executes a script under `ingest/`
+  * The Prefect flow defined under `prefect/prefect_*.py` executes the actual ingest script `prefect/ingest_*.py`
   * The execution environment is read from `prefect/.env`, which will define things like the source data location
 
 ## Environments and Secrets ##
 
-The multiple levels of indirection through Prefect Deployment > Prefect Server > Prefect Worker > Ingest Flow > Staged Subflows > Scripts makes tracking environments and secrets difficult. Here is a complete table:
+The multiple levels of indirection through Prefect Deployment → Prefect Server → Prefect Worker → Ingest Flow → Staged Subflows → Scripts makes tracking environments and secrets difficult. Here is a complete table:
 
 | Content | Location | Notes |
 | :--- | :--- | :--- |
 | Secrets | [Prefect Secret Blocks](https://docs.prefect.io/v3/develop/blocks#built-in-blocks) | eg. GitHub credentials, ODBC connection string | 
 | Prefect deployment script | None | Can be run anywhere after logged into Prefect Cloud. Does not depend on external env. |
-| Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) | `PIPENV_CUSTOM_VENV_NAME`, `PRW_ENCOUNTERS_SOURCE_DIR` |
+| Prefect Worker | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` | Runs python from pyenv shim, which was set up interactively under the `prefect` user |
+| Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) |  |
+| Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env) | eg. `PIPENV_CUSTOM_VENV_NAME`, which defines the virtual environment name |
+| Application specific subflows | Each application, in `prefect/.env` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect)
 
 #### Virtual Environments ####
 
-The main ingest flow and most subflows are run in virtual environments managed by `pipenv`.
+Most of the non-prefect specific ingest scripts, like the ones under [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest), are run in virtual environments managed by `pipenv`
+
+* Requires an initialization step: `pipenv install`
+* By default:
+  * `pipenv` creates a venv based on the path
+  * Application specific subflows clone the source repository to a temporary location, which would mean a new venv is created and persisted for each subflow execution
+  * To ensure the venv is reused, the environmental variable `PIPENV_CUSTOM_VENV_NAME` is defined in the application's `prefect/.env` file
+  * the `prefect/.venv` file is loaded by calling [`load_dotenv()`](https://github.com/theskumar/python-dotenv?tab=readme-ov-file#getting-started) in the Prefect subflow, `prefect/prefect_*.py`, prior to executing the actual ingest script `prefect/ingest_*.py`.
