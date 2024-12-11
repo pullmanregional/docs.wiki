@@ -3,7 +3,7 @@ The Pullman Regional Data Warehouse (PRW) is a web-based application providing t
 ## Design
 
 * [[Architecture|PRW Architecture]]
-* [[Prefect Flows|Design of Prefect Flows]]
+* [[Ingest|Ingest Design]]
 
 ## Development
 * [[Ingest|Ingest Development]]
