@@ -1,14 +1,3 @@
-## Dependencies ##
-
-Because the ingest process is executed by a Prefect Worker, the user's environment is the ingest execution environment. Dependencies should be installed into the system python for the user, `prefect`, who owns the Prefect Worker process.
-
-Dependencies are managed in [`prh-warehouse/prefect/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/Pipfile). Install using `pipenv`:
-```
-pipenv install --system -v
-```
-
-Dependencies are also listed out on the [[Prefect Operations]] page.
-
 ## Entrypoints ##
 
 The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/prefect_prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_prw_ingest.py).
@@ -29,6 +18,17 @@ The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/
 * The subflows follow the same pattern as those in stage 1 and 2:
   * The Prefect flow defined under `prefect/prefect_*.py` executes the actual ingest script `prefect/ingest_*.py`
   * The execution environment is read from `prefect/.env`, which will define things like the source data location
+
+## Dependencies ##
+
+Because the ingest process is executed by a Prefect Worker, the user's environment is the ingest execution environment. Dependencies should be installed into the system python for the user, `prefect`, who owns the Prefect Worker process.
+
+Dependencies are managed in [`prh-warehouse/prefect/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/Pipfile). Install using `pipenv`:
+```
+pipenv install --system -v
+```
+
+Dependencies are also listed out on the [[Prefect Operations]] page.
 
 ## Environments and Secrets ##
 
