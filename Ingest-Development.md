@@ -39,7 +39,7 @@ The multiple levels of indirection through Prefect Deployment → Prefect Server
 | Secrets | [Prefect Secret Blocks](https://docs.prefect.io/v3/develop/blocks#built-in-blocks) | eg. GitHub credentials, ODBC connection string | 
 | Prefect deployment script | None | Can be run anywhere after logged into Prefect Cloud. Does not depend on external env. |
 | Prefect Worker | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` | Runs python from pyenv shim, which was set up interactively under the `prefect` user |
-| Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) |  |
+| Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) |  We use `.env.prod` instead of `.env` because Prefect always loads `.env` which interferes with setting the environment by setting `PRW_ENV` |
 | Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) | eg. `PIPENV_CUSTOM_VENV_NAME`, which defines the virtual environment name |
 | Datamart (ie. application-specific) subflows | Each application, in `prefect/.env` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect)
 
