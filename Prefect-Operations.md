@@ -34,9 +34,10 @@ Workers are deployed in local data center. We currently use a single [[daemonize
   pip install prefect
   prefect cloud login -k YOUR_API_KEY
 
-  # Clone the main repository and install worker service.
-  # See prh-warehouse/prefect/prefect-worker-ingest.service, which implements instructions in the Prefect 3 documentation
+  # Clone the main repository for the worker service file
   git clone https://github.com/pullmanregional/prh-warehouse.git
+
+  # Finally, follow Prefect 3 documentation instructions to install worker service at prh-warehouse/prefect/prefect-worker-ingest.service
   ```
 
 * Ingest Process Requirements. The processes (i.e. [[Prefect Flows|https://docs-2.prefect.io/latest/concepts/flows/]]) executed by the Prefect Worker will run in the same environment as the Worker as the user `prefect` .
