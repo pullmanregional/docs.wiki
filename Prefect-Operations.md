@@ -37,7 +37,14 @@ Workers are deployed in local data center. We currently use a single [[daemonize
   # Clone the main repository for the worker service file
   git clone https://github.com/pullmanregional/prh-warehouse.git
 
-  # Finally, follow Prefect 3 documentation instructions to install worker service at prh-warehouse/prefect/prefect-worker-ingest.service
+  # Follow Prefect 3 documentation instructions (link above) to install worker service at prh-warehouse/prefect/prefect-worker-ingest.service
+  sudo cp prh-warehouse/prefect/prefect-worker-ingest.service /etc/systemd/system
+  sudo systemctl daemon-reload
+  sudo systemctl enable prefect-worker-ingest
+  sudo systemctl start prefect-worker-ingest
+
+  # Once it is running, you can follow the logs using:
+  journalctl -fu my_unit.service
   ```
 
 * Ingest Process Requirements. The processes (i.e. [[Prefect Flows|https://docs-2.prefect.io/latest/concepts/flows/]]) executed by the Prefect Worker will run in the same environment as the Worker as the user `prefect` .
