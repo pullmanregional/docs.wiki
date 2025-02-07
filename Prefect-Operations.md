@@ -44,7 +44,7 @@ Workers are deployed in local data center. We currently use a single [[daemonize
   sudo systemctl start prefect-worker-ingest
 
   # Once it is running, you can follow the logs using:
-  journalctl -fu my_unit.service
+  sudo journalctl -fu prefect-worker-ingest.service
   ```
 
 * Ingest Process Requirements. The processes (i.e. [[Prefect Flows|https://docs-2.prefect.io/latest/concepts/flows/]]) executed by the Prefect Worker will run in the same environment as the Worker as the user `prefect` .
