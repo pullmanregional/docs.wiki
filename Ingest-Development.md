@@ -21,14 +21,20 @@ The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/
 
 ## Dependencies ##
 
-Because the ingest process is executed by a Prefect Worker, the user's environment is the ingest execution environment. Dependencies should be installed into the system python for the user, `prefect`, who owns the Prefect Worker process.
+In production, the ingest process is executed by a Prefect Worker, so the user's environment is the ingest execution environment. In this case, dependencies should be installed into the system python for the user, `prefect`, who owns the Prefect Worker process.
 
-Dependencies are managed in [`prh-warehouse/prefect/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/Pipfile). Install using `pipenv`:
+Dependencies are managed in [`prh-warehouse/prefect/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/Pipfile). Dependencies are also listed out on the [[Prefect Operations]] page. Install using `pipenv`:
 ```
 pipenv install --system -v
 ```
 
-Dependencies are also listed out on the [[Prefect Operations]] page.
+For local development, you can use a virtual environment to run the ingest pipeline. Use `pipenv` to create the virtual environment:
+```
+cd prh-warehouse/prefect
+pipenv install
+
+# Run ingest commands using pipenv run ...
+```
 
 ## Environments and Secrets ##
 
