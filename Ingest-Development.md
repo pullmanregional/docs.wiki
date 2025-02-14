@@ -1,6 +1,6 @@
 ## Entrypoints ##
 
-The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/prefect_prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_prw_ingest.py).
+The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py).
 * This is the Flow that the Prefect Worker executes on a schedule
 * It contains multiple subflows for each ingest stage
 * Stages execute sequentially. Subflows in each stage execute in parallel with `asyncio`. 
@@ -10,10 +10,10 @@ The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/
 * These subflows are standalone Python scripts. They are **not** dependent on Prefect.
 * Scripts execute in a virtual environment (venv), managed by `pipenv`
   * venv dependencies are defined in [`ingest/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/ingest/Pipfile)
-  * To ensure reuse of the venv between runs, the venv name is set in the environment variable `PIPENV_CUSTOM_VENV_NAME`, which is defined in [`prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod). `prefect_prw_ingest.py` reads this file before running `pipenv install` under `ingest/` and launching each subflow.
+  * To ensure reuse of the venv between runs, the venv name is set in the environment variable `PIPENV_CUSTOM_VENV_NAME`, which is defined in [`prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod). `prw_ingest.py` reads this file before running `pipenv install` under `ingest/` and launching each subflow.
 
 [[Stage 3|Ingest Design]] subflows, which create application-specific datamarts, are co-located with the target application.
-* Scripts to run are defined and executed in [`prefect_prw_ingest.py -> prefect_datamarts.py` by the `DEPLOYMENTS` dict](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_datamarts.py)
+* Scripts to run are defined and executed in [`prw_ingest.py -> prefect_datamarts.py` by the `DEPLOYMENTS` dict](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_datamarts.py)
 * For script examples, look in the `prefect/` directories within [individual Streamlit projects](https://github.com/pullmanregional/streamlit)
 * The subflows follow the same pattern as those in stage 1 and 2:
   * The Prefect flow defined under `prefect/prefect_*.py` executes the actual ingest script `prefect/ingest_*.py`
@@ -62,7 +62,7 @@ This require `pipenv install` for initialization. Note, the virtual environment 
 ## Local Testing ##
 
 ### Main Ingest Flow ###
-The main ingest data pipeline can be initiated manually by executing [`prefect_prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_prw_ingest.py). Set `PRW_ENV=dev` to use the settings in `.env.dev`, which reads / writes locally.
+The main ingest data pipeline can be initiated manually by executing [`prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py). Set `PRW_ENV=dev` to use the settings in `.env.dev`, which reads / writes locally.
 
 ```
 cd prh-warehouse/prefect
@@ -72,7 +72,7 @@ export PRW_ENV=dev
 
 # Run ingest pipeline. You can add --stage1-only, --stage2-only, and --stage3-only to run specific parts of ingest.
 pipenv install
-pipenv run python prefect_prw_ingest.py
+pipenv run python prw_ingest.py
 ```
 
 Warning, if you are logged into Prefect Cloud locally, it will pull the `prw-db-url` secret and write to prod!
@@ -93,5 +93,5 @@ pipenv run python ingest_encounters.py
 # By default, input is read from data/encounters/, and output is written to prw.sqlite3 and prw_id.sqlite3
 ```
 
-When running scripts individually, keep in mind that the main data pipeline, [`prefect_prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_prw_ingest.py), runs scripts in order, like a dependency graph. This can lead to unexpected results that don't match production:
+When running scripts individually, keep in mind that the main data pipeline, [`prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py), runs scripts in order, like a dependency graph. This can lead to unexpected results that don't match production:
 * For example, [`transform_patient_panel.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/ingest/) expects that [`transform_clean_encounters.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/ingest/) completed, and removed the ID suffixes from the department, encounter type, and provider values.
