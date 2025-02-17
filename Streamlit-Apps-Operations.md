@@ -34,7 +34,7 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    ```
    sudo apt update
    sudo apt install nginx
-   sudo vim /etc/nginx/streamlit-locations.conf                 # see contents below
+   sudo vim /etc/nginx/streamlit-proxy-headers.conf             # see contents below
    sudo vim /etc/nginx/sites-available/streamlit-https-proxy    # see contents below
    sudo chmod 644 /etc/nginx/sites-available/streamlit-https-proxy
 
@@ -44,28 +44,16 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    systemctl restart nginx 
    ```
    
-   Contents of `streamlit-locations.conf` template used by `streamlit-https-proxy` below. Use regex matching to allow for using variables in location blocks:
+   Contents of `streamlit-proxy-headers.conf` used by `streamlit-https-proxy` below:
    ```
-   location ~ ^${streamlit_path}(/|$).* {
-       proxy_pass http://0.0.0.0:$streamlit_port;
-       proxy_set_header        Host $host;
-       proxy_set_header        X-Real-IP $remote_addr;
-       proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header        X-Forwarded-Proto $scheme;
-       proxy_http_version 1.1;
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection "upgrade";
-   }
-   
-   location ~ ^${streamlit_path}_stcore/stream {
-       proxy_pass http://0.0.0.0:$streamlit_port/_stcore/stream;
-       proxy_http_version 1.1;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header Host $host;
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection "upgrade";
-       proxy_read_timeout 86400;
-   }
+   proxy_set_header        Host $host;
+   proxy_set_header        X-Real-IP $remote_addr;
+   proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header        X-Forwarded-Proto $scheme;
+   proxy_http_version 1.1;
+   proxy_set_header Upgrade $http_upgrade;
+   proxy_set_header Connection "upgrade";
+   proxy_read_timeout 86400;
    ```
 
    Contents of `streamlit-https-proxy`. Replace `<url>` appropriately, and adjust port to match streamlit app:
@@ -93,10 +81,15 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
      ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
      # Streamlit apps, map from a path, like /, to local port. Add additional copies of these
-     # three lines to add more apps. Note, streamlit_path must include a trailing '/'.
-     set $streamlit_path "/";
-     set $streamlit_port 8502;
-     include /etc/nginx/streamlit-locations.conf;
+     # 8 lines to add more apps.
+     location / {
+       proxy_pass http://0.0.0.0:8502;
+       include /etc/nginx/streamlit-proxy-headers.conf;
+     }
+     location /_stcore/stream {
+       proxy_pass http://0.0.0.0:8502/_stcore/stream;
+       include /etc/nginx/streamlit-proxy-headers.conf;
+     }
    }   
    ```
 1. Test HTTPS redirect and check logs
