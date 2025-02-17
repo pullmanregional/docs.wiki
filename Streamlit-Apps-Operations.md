@@ -13,11 +13,6 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    nginx -t
    sudo ln -s /etc/nginx/sites-available/streamlit-https-proxy /etc/nginx/sites-enabled
    systemctl restart nginx 
-
-   # Test redirect and check logs
-   curl -I http://<url>
-   curl -Iv https://<url>
-   tail -f /var/log/nginx/error.log
    ```
    
    Contents of `streamlit-https-proxy`. Replace `<url>` appropriately, and adjust port to match streamlit app:
@@ -94,3 +89,9 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
       # Restart web server
       systemctl start nginx
       ```
+1. Test HTTPS redirect and check logs
+   ```
+   curl -I http://<url>
+   curl -Iv https://<url>
+   tail -f /var/log/nginx/error.log
+   ```
