@@ -13,3 +13,4 @@ The Pullman Regional Data Warehouse (PRW) is a web-based application providing t
 * [[Prefect (Orchestration)|Prefect Operations]]
 * [[Ingest|Ingest Operations]]
 * [[DB Administration|DB Administration]]
+* [[Streamlit Apps|Streamlit Apps Operations]]
