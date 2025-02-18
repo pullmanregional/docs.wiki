@@ -98,3 +98,30 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    curl -Iv https://<url>
    tail -f /var/log/nginx/error.log
    ```
+
+## Setup and Configure Streamlit App
+
+1. Streamlit apps are in the private monorepo [pullmanregional/streamlit](https://github.com/pullmanregional/streamlit)
+1. Create a GitHub PAT for a user with access to the organization
+   1. Go to Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token
+   1. Set Resource owner to pullmanregional
+   1. Add read-only permissions for: Content and Metadata
+1. Checkout with deploy user
+   ```
+   git clone https://<user>:<token>@github.com/pullmanregional/streamlit.git prh-streamlit
+   ```
+1. Add prod config and secrets
+   ```
+   cd prh-streamlit/<app>
+   mkdir .streamlit
+   cp config.prod.toml .streamlit/config.toml
+   touch .streamlit/secrets.toml && chmod 600 .streamlit/secrets.toml
+   vim .streamlit/secrets.toml
+   # Add keys for app
+   ```
+1. Install required python version and virtual environment
+   ```
+   pyenv install        # install specific python version if specified in .python-version
+   pip install pipenv   # install pipenv if not already installed
+   pipenv install       # create virtual environment for this specific Streamlit app
+   ```
