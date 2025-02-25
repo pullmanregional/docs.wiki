@@ -1,10 +1,14 @@
 ## Entrypoints ##
 
+### Main Pipeline ###
+
 The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py).
 * This is the Flow that the Prefect Worker executes on a schedule
 * It contains multiple subflows for each ingest stage
 * Stages execute sequentially. Subflows in each stage execute in parallel with `asyncio`. 
 * Subflows are launched via a shell command
+
+### Stage 1 and 2 ###
 
 [[Stage 1 and 2|Ingest Design]] are primarily located in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest)
 * These subflows are standalone Python scripts. They are **not** dependent on Prefect.
@@ -36,6 +40,40 @@ In production, the ingest process is executed by a Prefect Worker, so the user's
 pipenv install --system -v
 ```
 
+## Configuration ##
+
+In production, the data ingest pipeline starts with `prw_ingest`, which then finishes by kicking off all of the datamart flows. All of these flows are executed by the Prefect worker, and we use environmental variables to parameterize their behavior. See the [section below](#environments-and-secrets) for how environment variables and secrets are managed.
+
+In general:
+
+* Prefect flows are configured by environmental variables and Prefect secret blocks
+* Ingest scripts are configured by command line arguments
+
+### Prefect Flows ###
+Every project a Prefect will have a `prefect/` directory containing the Prefect flow code along with:
+* A `prefect/.env.prod` file, which defines the execution environment for prod
+* A `prefect/.env.dev` file, loaded during local development. Update this file as needed while working locally.
+
+Set `PRW_ENV=prod` or `PRW_ENV=dev` to define the environment before executing the flow.
+
+The env vars are read using `load_dotenv()` at the top of each Prefect flow script. Configuration that needs to be passed on, such as a dataset's source data directory, are given as command line arguments to the ingest script(s).
+
+The env vars that are shared in common across all Prefect flows are:
+
+* `PRW_ENV`: `prod` or `dev`
+* `PRW_CONN`: connection string for the main PRW database
+
+### Ingest Scripts ###
+
+The main ingest scripts live in `prh-warehouse/ingest/`. Datamart ingest scripts are co-located with the prefect flow, as `prefect/flow.py` for the flow, and `prefect/ingest_*.py` for the ingest script.
+
+Configuration is provided to these scripts by command line arguments. Common command line arguments are defined in `prw_common/cli_utils.py` and include:
+
+* `-prw`/`--prw`: connection string for the main PRW database
+* `-prwid`/`--prwid`: connection string for the PRW ID database
+* `-i`/`--in`: path to input data file or directory
+* `-o`/`--out`: path to output data file or directory
+
 ## Environments and Secrets ##
 
 The multiple levels of indirection through Prefect Deployment → Prefect Server → Prefect Worker → Ingest Flow → Staged Subflows → Scripts makes tracking environments and secrets difficult. Here is a complete table:
@@ -44,20 +82,21 @@ The multiple levels of indirection through Prefect Deployment → Prefect Server
 | :--- | :--- | :--- |
 | Secrets | [Prefect Secret Blocks](https://docs.prefect.io/v3/develop/blocks#built-in-blocks) | eg. GitHub credentials, ODBC connection string | 
 | Prefect deployment script | None | Can be run anywhere after logged into Prefect Cloud. Does not depend on external env. |
-| Prefect Worker | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` | Runs python from pyenv shim, which was set up interactively under the `prefect` user |
-| Main Ingest flow: `prh-warehouse/prefect/prefect_ingest_prw.py` | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) |  We use `.env.prod` instead of `.env` because Prefect always loads `.env` which interferes with setting the environment by setting `PRW_ENV` |
-| Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) | eg. `PIPENV_CUSTOM_VENV_NAME`, which defines the virtual environment name |
-| Datamart (ie. application-specific) subflows | Each application, in `prefect/.env` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect).<br>**Warning:** the main process calls subflows as function calls in parallel. Ensure that env var names do not collide. |
+| Prefect Worker | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` | Runs python from pyenv shim, which was set up interactively by installing python via `pyenv` for the `prefect` user |
+| Main Ingest flow: `prh-warehouse/prefect/prw_ingest.py` | <ul><li>[`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod)<br><li>Prefect Secret Blocks</ul> |  We use `.env.prod`, not `.env`.<br>Every prefect flow loads `.env` on execution. Once an env var is set, [`load_dotenv()`](https://saurabh-kumar.com/python-dotenv/) doesn't override it when loading additional files, so environment specific configuration, like `.env.prod` would not be set. |
+| Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) | These flows don't get their own env vars. They share the env of `prw_ingest`. They get their configuration as command line args. |
+| Datamart (ie. application-specific) subflows | Each application, in `prefect/.env.prod` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect) |
 
 #### Virtual Environments for Datamart Ingest ####
 
-Most of the non-prefect specific ingest scripts (including the stage 1 and 2 scripts under [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest)), are run in virtual environments managed by `pipenv`. This is the case for the Prefect subflows that create application-specific datamarts.
+Ingest scripts (including the stage 1 and 2 scripts under [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest)), are run in virtual environments managed by `pipenv`. The Prefect subflows that create application-specific datamarts are also run by `pipenv`.
 
-This require `pipenv install` for initialization. Note, the virtual environment locations need to managed:
+This requires `pipenv install` for initialization, and special handling is required to make sure the environments are reused. This is because:
   * By default, `pipenv` creates a venv based on the path
   * Application specific subflows clone the source repository to a temporary location, which would mean a new venv is created and persisted for each subflow execution
-  * To reuse the venv, the environmental variable [`PIPENV_CUSTOM_VENV_NAME`](https://pipenv.pypa.io/en/latest/virtualenv.html) is defined in the application's `prefect/.env.prod` file
-  * `prefect/.venv` is loaded by calling [`load_dotenv()`](https://github.com/theskumar/python-dotenv?tab=readme-ov-file#getting-started) in each the Prefect subflow, `prefect/prefect_*.py`, before calling the actual ingest script `prefect/ingest_*.py`.
+  * To reuse the venv, the environmental variables [`PIPENV_CUSTOM_VENV_NAME`](https://pipenv.pypa.io/en/latest/virtualenv.html) and [`PIPENV_IGNORE_VIRTUALENVS`](https://pipenv.pypa.io/en/latest/configuration.html#pipenv.environments.Setting.PIPENV_IGNORE_VIRTUALENVS) are set in the Prefect flow that calls the ingest script.
+  * Every application will have a namespaced env var defined in `prefect/.env.prod` that sets the venv name. For example, refer to one of the [streamlit application ingest scripts](https://github.com/pullmanregional/streamlit/blob/main/finance/prefect/.env.prod)
+  
 
 ## Local Testing ##
 
@@ -75,11 +114,11 @@ pipenv install
 pipenv run python prw_ingest.py
 ```
 
-Warning, if you are logged into Prefect Cloud locally, it will pull the `prw-db-url` secret and write to prod!
-Logs will be sent to Prefect Cloud unless you [specify a different Prefect instance](https://docs.prefect.io/v3/develop/settings-ref#apisettings).
+**Warning**: if you are logged into Prefect Cloud locally, and `PRW_CONN` is not set in the environment, it will pull the `prw-db-url` secret and write to prod! Also, logs will be sent to Prefect Cloud unless you [specify a different Prefect instance](https://docs.prefect.io/v3/develop/settings-ref#apisettings).
 
 ### Individual Ingest Scripts ###
-All Stage 1 to 3 ingest scripts can be run as standalone Python scripts. For example, to ingest patient encounters:
+
+All Stage 1 to 3 ingest scripts are designed to be executable as standalone Python scripts. For example, to ingest patient encounters:
 
 ```
 # Get a local copy of data to ingest
@@ -88,9 +127,9 @@ mkdir -p data/encounters
 # cp -r <path to encounters data> data/encounters/
 
 pipenv install
-pipenv run python ingest_encounters.py
+pipenv run python ingest_encounters.py -i data/encounters -prw sqlite:///prw.sqlite3 -prwid sqlite:///prw_id.sqlite3
 
-# By default, input is read from data/encounters/, and output is written to prw.sqlite3 and prw_id.sqlite3
+# This will read from data/encounters/, and output is written to prw.sqlite3 and prw_id.sqlite3
 ```
 
 When running scripts individually, keep in mind that the main data pipeline, [`prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py), runs scripts in order, like a dependency graph. This can lead to unexpected results that don't match production:
