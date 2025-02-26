@@ -10,7 +10,7 @@ The ingest process is divided into 3 stages:
 * **Stage 2 (transform)**: compute common data properties, such as [patient empanelment](https://www.careinnovations.org/resources/part-three-the-four-cut-method/), which are stored back into the main database
 * **Stage 3 (load)**: create application-specific datamarts
 
-### Stage 1 ###
+### Stage 1: `prw_ingest` -> `prefect/ingest_*` ###
 
 The Prefect server contains a deployment for the main ingest workflow, named `prw_ingest`, which is run daily. This workflow oversees the execution of stages 1 and 2, both of which are collections of standalone scripts in the `prw_warehouse` repository.
 
@@ -20,11 +20,11 @@ In general, Stage 1 scripts are executed in parallel. Each script is responsible
 * Converting column values to the correct data type
 * Basic calculations, such as converting DOB to age
 
-### Stage 2 ###
+### Stage 2: `prefect/transform_*` ###
 
 Once the stage 1 scripts are complete, `prw_ingest` executes stage 2 scripts. In general, these scripts are also executed in parallel, with a few exceptions where specific transformations need to happen in order. For example, provider names need to be transformed into their canonical values before empanelment can be calculated. Ordering these operations is done in code in `prw_ingest` itself.
 
-### Stage 3 ###
+### Stage 3: `<app>/prefect/flow.py` -> `<app>/prefect/ingest_*` ###
 
 The Prefect server contains a separate deployment for each datamart ingest workflow. In the final stage of the `prw_ingest` workflow, it triggers each datamart ingest workflow, and they are executed by the Prefect worker pool as a normal top-level workflow. The main `prw_ingest` workflow does not depend on or wait for the completion of the datamart ingest workflows.
 
