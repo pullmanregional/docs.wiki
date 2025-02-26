@@ -3,7 +3,7 @@
 The ingest process is divided into 3 stages:
 
 <details open><summary>Diagram</summary>
-<img alt="image" src="https://github.com/user-attachments/assets/6c6dbf23-60a9-4e3a-99e6-e0e99f24385f">
+<img alt="image" src="https://github.com/user-attachments/assets/47f7affc-fd17-4eb8-a2ab-5f3b8a8be1aa">
 </details>
 
 * **Stage 1 (extract)**: ingest raw data to data lake
