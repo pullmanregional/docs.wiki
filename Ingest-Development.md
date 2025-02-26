@@ -50,22 +50,26 @@ In general:
 * Ingest scripts are configured by command line arguments
 
 ### Prefect Flows ###
-Every project a Prefect will have a `prefect/` directory containing the Prefect flow code along with:
-* A `prefect/.env.prod` file, which defines the execution environment for prod
-* A `prefect/.env.dev` file, loaded during local development. Update this file as needed while working locally.
+Every project containing Prefect workflows will have a `prefect/` directory with the Prefect workflow code. Configuration is provided though environmental variables, which are set in:
 
-Set `PRW_ENV=prod` or `PRW_ENV=dev` to define the environment before executing the flow.
+* `prefect/.env.prod`: which defines the execution environment for prod
+* `prefect/.env.dev`: loaded during local development. Update this file as needed while working locally.
 
-The env vars are read using `load_dotenv()` at the top of each Prefect flow script. Configuration that needs to be passed on, such as a dataset's source data directory, are given as command line arguments to the ingest script(s).
+Set `PRW_ENV=prod` or `PRW_ENV=dev` to define the environment file to use before executing the flow. 
+
+The env files are read using `load_dotenv()` at the top of each Prefect flow script. Configuration that needs to be passed on, such as a dataset's source data directory, are given as command line arguments to the ingest script(s).
 
 The env vars that are shared in common across all Prefect flows are:
 
 * `PRW_ENV`: `prod` or `dev`
 * `PRW_CONN`: connection string for the main PRW database
 
+This pattern applies to both the main ingest flow and the datamart ingest flows.
+
+
 ### Ingest Scripts ###
 
-The main ingest scripts live in `prh-warehouse/ingest/`. Datamart ingest scripts are co-located with the prefect flow, as `prefect/flow.py` for the flow, and `prefect/ingest_*.py` for the ingest script.
+The main ingest scripts live in `prh-warehouse/ingest/`. Stage 1 scripts are named `ingest_*.py` and stage 2 scripts are named `transform_*.py`. Stage 3, or datamart ingest scripts, are co-located with their Prefect flow. The Prefect flow script is named `prefect/flow.py`, and the ingest script is named `prefect/ingest_*.py`.
 
 Configuration is provided to these scripts by command line arguments. Common command line arguments are defined in `prw_common/cli_utils.py` and include:
 

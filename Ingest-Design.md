@@ -12,7 +12,7 @@ The ingest process is divided into 3 stages:
 
 ### Stage 1 ###
 
-The Prefect server contains a deployment for the main ingest workflow, named `prw_ingest`, which is run daily. This workflow oversees the execution of stages 1 and 2, both of which are a collection of scripts in the `prw_warehouse` repository.
+The Prefect server contains a deployment for the main ingest workflow, named `prw_ingest`, which is run daily. This workflow oversees the execution of stages 1 and 2, both of which are collections of standalone scripts in the `prw_warehouse` repository.
 
 In general, Stage 1 scripts are executed in parallel. Each script is responsible for extracting data from a single source and writing the data to the central Azure SQL database. Minimal transformation of the data is done at this stage. Some simple transformations are applied, which include:
 
@@ -22,11 +22,11 @@ In general, Stage 1 scripts are executed in parallel. Each script is responsible
 
 ### Stage 2 ###
 
-Once the stage 1 scripts are complete, `prw_ingest` executes stage 2 scripts. In general, these scripts are also executed in parallel, with a few exceptions where specific transformations need to happen in order. For example, provider names need to be transformed into their canonical values before empanelment can be calculated. Ordering these operations is defined by the code flow of the `prw_ingest` script itself.
+Once the stage 1 scripts are complete, `prw_ingest` executes stage 2 scripts. In general, these scripts are also executed in parallel, with a few exceptions where specific transformations need to happen in order. For example, provider names need to be transformed into their canonical values before empanelment can be calculated. Ordering these operations is done in code in `prw_ingest` itself.
 
 ### Stage 3 ###
 
-The Prefect server contains separate deployments for each datamart ingest workflow. In the final stage of the `prw_ingest` workflow, it triggers each of the datamart ingest workflows, and they are executed normally by the Prefect worker pool. The main `prw_ingest` workflow does not depend on or wait for the completion of the datamart ingest workflows.
+The Prefect server contains a separate deployment for each datamart ingest workflow. In the final stage of the `prw_ingest` workflow, it triggers each datamart ingest workflow, and they are executed by the Prefect worker pool as a normal top-level workflow. The main `prw_ingest` workflow does not depend on or wait for the completion of the datamart ingest workflows.
 
 ## Data Model ##
 
