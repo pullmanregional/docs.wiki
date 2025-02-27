@@ -104,6 +104,34 @@ This requires `pipenv install` for initialization, and special handling is requi
 
 ## Local Testing ##
 
+### Prefect local server ###
+
+When running locally, you can run against a temporary Prefect server each time a workflow is executed by setting up a Prefect profile.
+
+```
+# The default Prefect profile is named "ephemeral".
+# If PREFECT_SERVER_ALLOW_EPHEMERAL_MODE=true and PREFECT_API_URL, PREFECT_API_DATABASE_CONNECTION_URL, and PREFECT_API_KEY are not set,
+# then Prefect runs to run a temporary server when starting workflows.
+prefect profile create dev 
+prefect profile use dev
+prefect config unset PREFECT_API_DATABASE_CONNECTION_URL
+prefect -p dev config set PREFECT_SERVER_ALLOW_EPHEMERAL_MODE true
+
+# Print profile settings
+prefect profile inspect dev
+
+# Output should be a single configuration setting:
+#   Loading .env environment variables...
+#   PREFECT_SERVER_ALLOW_EPHEMERAL_MODE='true'
+```
+
+To switch back to running against Prefect Cloud, activate the default profile "ephemeral" (or create a new profile
+and log in):
+
+```
+prefect profile use default
+```
+
 ### Main Ingest Flow ###
 The main ingest data pipeline can be initiated manually by executing [`prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py). Set `PRW_ENV=dev` to use the settings in `.env.dev`, which reads / writes locally.
 
