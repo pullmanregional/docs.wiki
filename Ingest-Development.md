@@ -132,6 +132,9 @@ and log in):
 prefect profile use default
 ```
 
+**NOTE**: while running an ephemeral server, you may receive a database lock error. As of Prefect 3.2.4, [this can be safely ignored](https://github.com/PrefectHQ/prefect/issues/10956): `sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) database is locked`
+
+
 ### Main Ingest Flow ###
 The main ingest data pipeline can be initiated manually by executing [`prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py). Set `PRW_ENV=dev` to use the settings in `.env.dev`, which reads / writes locally.
 
