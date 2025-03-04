@@ -1,4 +1,33 @@
-Recipes for Specific Tasks
+### Ingest a New Table ###
+
+1. Add a new SQL script to `prw-exporter` to write the data to a file.
+
+```
+git clone https://github.com/pullmanregional/prw-exporter.git
+cd prw-exporter/sources/epic/
+
+# Add a SQL script to sql/. Metadata fields can be specified in the comments at the top of the file using key=value.
+touch sql/table-to-ingest.sql
+```
+
+1. Execute the script using Prefect. In prod, trigger the deployment `prh-sources-epic`. In dev, run:
+
+```
+cd prefect
+pipenv install
+export PRW_ENV=dev                  # Set this so env vars are read from .env.dev
+pipenv run prefect profile use dev  # Start and run against a temp prefect server
+
+PRH_SOURCES_EPIC_INPUT_CONN='<Caboodle connection string>' pipenv run flow.py
+```
+
+1. Add or update `prh-warehouse` to ingest the new file:
+
+```
+git clone https://github.com/pullmanregional/prh-warehouse.git
+cd prh-warehouse
+```
+
 
 ### Create a New Datamart ###
 
