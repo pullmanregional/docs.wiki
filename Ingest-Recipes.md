@@ -3,7 +3,7 @@
 1. Add a new SQL script to `prw-exporter` to write the data to a file.
 
     ```
-    git clone https://github.com/pullmanregional/prw-exporter.git
+    git clone --recurse-submodules https://github.com/pullmanregional/prw-exporter.git
     cd prw-exporter/sources/epic/
 
     # Add a SQL script to sql/. Metadata fields can be specified in the comments at the top of the file using key=value.
@@ -21,6 +21,8 @@
     PRH_SOURCES_EPIC_INPUT_CONN='<Caboodle connection string>' pipenv run flow.py
     ```
 
+1. Update table definition in `prh-warehouse/prw_common/model/prw_*model.py` to include the new table or columns
+
 1. Add or update `prh-warehouse/ingest/ingest_*.py` to ingest the new file
 
 1. Update `prw_ingest()` in `prh-warehouse/prefect/prw_ingest.py` to execute the script
@@ -33,7 +35,7 @@ We will use a new Streamlit dashboard as an example application.
 1. Copy the template for a new Streamlit dashboard project
 
 ```
-git clone https://github.com/pullmanregional/streamlit.git
+git clone --recurse-submodules https://github.com/pullmanregional/streamlit.git
 cd streamlit
 cp -r template mydashboard
 ```
