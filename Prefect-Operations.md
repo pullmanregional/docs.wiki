@@ -53,10 +53,18 @@ Workers are deployed in local data center. We currently use a single [[daemonize
 
   * `python3`, `git`
   * `mssql-tools18`, `msodbcsql18`: required to connect to Azure SQL. See [[MS Docs|https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&tabs=ubuntu18-install%2Cubuntu17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline]] for more instructions.
+  * `alien`, `libaio1`: needed to install Oracle Instant Client rpm
 
   These Python requirements should be installed using `pip install`:
   ```
   pip install pipenv python-dotenv "prefect[aws,github,shell]"
+  ```
+
+  Install the [Oracle Instant Client, Basic Lite version](https://www.oracle.com/database/technologies/instant-client/linux-x86-64-downloads.html), using `alien`. SQL*Plus command line client is optional. See [this Gist](https://gist.github.com/bmaupin/1d376476a2b6548889b4dd95663ede58) and [Forum reference](https://help.ubuntu.com/community/Oracle%20Instant%20Client). 
+  ```
+  wget https://download.oracle.com/otn_software/linux/instantclient/2370000/oracle-instantclient-basiclite-23.7.0.25.01-1.el9.x86_64.rpm
+  sudo apt install alien libaio1
+  sudo alien -i oracle-instantclient-basiclite-23.7.0.25.01-1.el9.x86_64.rpm
   ```
  
 ### Create a new deployment ###
