@@ -16,7 +16,7 @@ For example, `charges` are partitioned by charge post date and stored as `epic/c
 To run the backfill extraction process:
 
 * Log in directly as `prefect` on the Prefect Worker VM
-* `git clone` and `git pull` the `prw-exporter` project. It already exist under `/home/prefect/prw-exporter`.
+* `git clone`, `git pull`, and `git submodule update --init --recursive` the `prw-exporter` project. It already exist under `/home/prefect/prw-exporter`.
 * Update dependencies: `pipenv install`
 * Ensure the active Prefect profile is authenticated with the server: `pipenv run prefect profile ls` and `pipenv run prefect profile inspect`
 * Ensure the Caboodle connection block `prw-caboodle-db-conn` is defined in Prefect
