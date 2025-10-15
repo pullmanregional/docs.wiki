@@ -12,7 +12,7 @@ The Pullman Regional Data Warehouse (PRW) implements a data pipeline and front e
 
 ## Operations
 
-- [[Prefect (Orchestration)|Prefect Operations]]
+- [[GitHub Actions for Orchestration|GitHub Actions Operations]]
 - [[Ingest|Ingest Operations]]
   - [[Source Data|Ingest Source Data]]
 - [[DB Administration|DB Administration]]
