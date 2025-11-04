@@ -17,3 +17,4 @@ The Pullman Regional Data Warehouse (PRW) implements a data pipeline and front e
   - [[Source Data|Ingest Source Data]]
 - [[DB Administration|DB Administration]]
 - [[Streamlit Apps|Streamlit Apps Operations]]
+- [[Authentication with OAuth2|OAuth2 Configuration]]
