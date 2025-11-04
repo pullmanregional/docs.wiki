@@ -31,7 +31,10 @@ Prior to deploying oauth2-proxy, ensure these are set up:
 1. Create a user and group for a dedicated user to run oauth2-proxy:
 
    ```
-   # Create a user with no login shell. -r = system user with limitd acces, -m home dir (not default with system user), -s nologin as shell.
+   # Create a user with no login shell.
+   #   -r = system user with limited access
+   #   -m = home dir (not default with system user)
+   #   -s = set shell to nologin to output a message on interactive login attempt
    sudo useradd -r -m -s /usr/sbin/nologin oauth2proxy
    ```
 
