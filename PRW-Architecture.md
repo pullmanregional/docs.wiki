@@ -3,22 +3,22 @@
 At a high level, the data warehouse consists a three main components: an ingest process, the warehouse, and front end interfaces. Supporting components include orchestration and validation, an editorial interface, and monitoring and logging. The [current architecture diagram](https://drive.google.com/file/d/1Wa9pcrtSHO6Ker1VGj-Ab4HYA98e1nt-/view?usp=drive_link) provides an overview of the system.
 
 <details><summary>Diagram</summary>
-<img width="943" alt="image" src="https://github.com/user-attachments/assets/952ad6ba-ad46-4699-a597-2a17a3453193">
+<img width="943" alt="PRH Warehouse Architecture" src="https://github.com/user-attachments/assets/2a3fd7bb-64aa-4737-87a6-66b45be7ab7e" />
 </details>
 
 
 ### Orchestration ###
 
-The warehouse currently uses [Prefect](https://docs.prefect.io) to schedule and monitor workflows.
+The warehouse uses [GitLab Runner](https://docs.gitlab.com/runner/) to schedule and monitor the data pipeline.
 
 <details><summary>Business Requirements</summary>
 
-#### Prefect fulfills these core requirements:
+#### GitLab fulfills these core requirements:
 
 * Initial support for at least 8-10 data sources. As analytics needs grow, will likely increase.
-* Low operational complexity with long term stability and pricing for a system deployed at a rural hospital with limited resources. [[Self Hosted|https://docs.prefect.io/v3/manage/self-host]] and [[Cloud|https://www.prefect.io/pricing]] options available.
-* [[Observability|https://docs.prefect.io/v3/automate/index]] with automated monitoring and alerting.
-* Systems for segregating PHI with a system that handles patient-adjacent information. [[Prefect Workers|https://docs.prefect.io/v3/deploy/daemonize-processes]] run in our local data center.
+* Low operational complexity with in data-center security, long term stability, and pricing for a system deployed at a rural hospital with limited resources. [[Self Hosted runners|https://docs.gitlab.com/runner/#gitlab-hosted-runners]] available.
+* Observability with automated monitoring and alerting.
+* Systems for segregating PHI with a system that handles patient-adjacent information. Runner executes in our local data center.
 
 </details>
 
