@@ -26,4 +26,6 @@ An overview of the components is on page 2 of the [architecture diagram](https:/
 
 <details><summary>Diagram</summary>
 <img width="881" alt="image" src="https://github.com/user-attachments/assets/5e9457c1-74c3-4c07-8311-1310cb2692e7">
+<img width="801" height="1091" alt="Orchestration drawio" src="https://github.com/user-attachments/assets/a0e42d6a-fb1f-4685-b213-c2c7ada8bff7" />
 </details>
+
