@@ -48,7 +48,7 @@ We then write data to all of the cells using a lambda function on the dataframe.
 
 If all is successful, we then save the workbook, close it, and move onto the next workbook if one exists. 
 
-Assumptions that were made:
+### Assumptions that were made
 * Columns for the years will always be Jan - Dec of a given calendar year in sequential order.
 * We simply skip a worksheet/workbook when/if it errors. We don't halt everything. Figured we should update the ones we can.
 * All headers will always be in line with the STAT REPORT CARD heading.
