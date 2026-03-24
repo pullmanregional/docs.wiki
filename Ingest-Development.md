@@ -2,26 +2,51 @@
 
 ### Main Pipeline ###
 
-The main entry point for the ingest data pipeline is at [`prh-warehouse/prefect/prw_ingest.py`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prw_ingest.py).
-* This is the Flow that the Prefect Worker executes on a schedule
-* It contains multiple subflows for each ingest stage
-* Stages execute sequentially. Subflows in each stage execute in parallel with `asyncio`. 
-* Subflows are launched via a shell command
+The main pipeline is defined in .gitlab-ci.yml on Gitlab. The .gitlab-ci.yml defines the Jobs that need to be ran as part of the Pipeline using the Gitlab Runner. The Gitlab Runner is hosted onsite on the Finance VM.  
+* This Pipeline has a schedule define in Gitlab that triggers the Gitlab Runner's execution
+* The .gitlab-ci.yml file can contain multiple Jobs for each ingest stage
+* Stages execute sequentially. Jobs within each stage execute in parallel with `asyncio` unless otherwise defined.  
+* Jobs within each stage are launched via a shell command
 
-### Stage 1 and 2 ###
+Production:
+* Scripts execute in a virtual environment (venv), managed by `uv`
+* `uv` handles setting up the dependencies for the virtual environment. That way if we need to use a different library version or a separate library all together, we only load the correct versions and ones that are needed. 
+* `.env.prod` gets loaded in as a command. The command is defined in .gitlab-ci.yml and is read before running each stage in the pipeline. 
 
-[[Stage 1 and 2|Ingest Design]] are primarily located in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest)
-* These subflows are standalone Python scripts. They are **not** dependent on Prefect.
-* Scripts execute in a virtual environment (venv), managed by `pipenv`
-  * venv dependencies are defined in [`ingest/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/ingest/Pipfile)
-  * To ensure reuse of the venv between runs, the venv name is set in the environment variable `PIPENV_CUSTOM_VENV_NAME`, which is defined in [`prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod). `prw_ingest.py` reads this file before running `pipenv install` under `ingest/` and launching each subflow.
+Locally:
+* Scripts execute in a virtual environment (venv), managed by `uv`
+* `uv` handles setting up the dependencies for the virtual environment. That way if we need to use a different library version or a separate library all together, we only load the correct versions and ones that are needed. 
+* We use launch.json to define the command line arguments to run each python file. 
 
-[[Stage 3|Ingest Design]] subflows, which create application-specific datamarts, are co-located with the target application.
-* Scripts to run are defined and executed in [`prw_ingest.py -> prefect_datamarts.py` by the `DEPLOYMENTS` dict](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/prefect_datamarts.py)
+### Stage 1 - Export ###
+
+Is located in [`prh-warehouse/export`](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main/export)
+Within this directory there is a directory for each data source such as "/epic".
+
+In this stage we run each sql script against Clarity or Caboodle. The result gets written to a .csv file that matches the name of the .sql file that was ran. That .csv file lives in the ~/data/ directory in production or ${workspaceFolder}/data/ locally.
+
+We currently do not have any api calls sourcing data but those will follow a similar workflow of gathering data and writ${workspaceFolder}/data/ting it to a .csv. 
+
+### Stage 2 - Ingest ###
+
+The files are primarily located in [`prh-warehouse/ingest`](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main/ingest)
+
+There are two steps that execute in Main.py here
+* run_ingest
+  * Handles the ingestion of the .csv files from the export stage, stage 1, into the azure database in production or sqlite file for development.
+* run_transform
+  * Handles the transformations data from run_ingest step. It places transformed data back into the azure database in production or sqlite file for development. 
+
+### Stage 3 - Data warehouse ### 
+
+Datawarehouse subflows, which create application-specific datamarts, are co-located with the target application.
+* Scripts to run are defined in [`prh-warehouse/datamart`](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main/datamart) and executed by the Pipeline
 * For script examples, look in the `prefect/` directories within [individual Streamlit projects](https://github.com/pullmanregional/streamlit)
-* The subflows follow the same pattern as those in stage 1 and 2:
-  * The Prefect flow defined under `prefect/prefect_*.py` executes the actual ingest script `prefect/ingest_*.py`
-  * The execution environment is read from `prefect/.env.prod`, which will define things like the source data location
+
+### Stage 4 - Reports ### 
+
+Report subflows, which create specific reports for departments, are co-located with the target application.
+* Scripts to run are defined in [`prh-warehouse/report`](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main/report) and executed by the Pipeline
 
 ## Dependencies ##
 
