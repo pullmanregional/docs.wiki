@@ -52,7 +52,7 @@ Report subflows, which create specific reports for departments, are co-located w
 
 Dependencies are managed in `uv`
 
-For local development, you use `uv` the exact same way the pipeline does as you will see in the pipeline yaml `.gitlab-ci.yml`. `launch.json` is used to debug the code locally. You will see the `uv run python <script>.py` commands in `launch.json` file. `uv run python <script>.py` builds the .venv and gathers dependencies and executes the code. This keeps the way we build our venv and dependencies consistent from development to production.
+For local development, you use `uv` the exact same way the pipeline does as you will see in the pipeline yaml `.gitlab-ci.yml`. `launch.json` is used to debug the code locally. You must setup and select the proper .venv after building it with 'uv run python <python_file>.py' commands. After doing this once you simply need to select the python interpreter and debug using one of the commands in `launch.json` file. `uv run python <script>.py` builds the .venv and gathers dependencies and executes the code. This keeps the way we build our venv and dependencies consistent from development to production.
 
 ## Configuration ##
 
@@ -62,7 +62,7 @@ In general:
 
 * Gitlab Runners are configured by environmental variables, command line arguments, and Gitlab secrets. `.gitlab-ci.yml` defines what is being used. 
 
-### Gitlab Runners, Pipelines, and Jobs) ###
+### Gitlab Runners, Pipelines, and Jobs ###
 Every directory that executes using the Gitlab Pipeline define in `.gitlab-ci.yml` will have two .env files:
 
 * `.env.prod`: which defines the execution environment for prod
@@ -93,14 +93,14 @@ Configuration is provided to these scripts by command line arguments. Common com
 
 ## Environments and Secrets ##
 
-The multiple levels of indirection through Prefect Deployment → Prefect Server → Prefect Worker → Ingest Flow → Staged Subflows → Scripts makes tracking environments and secrets difficult. Here is a complete table:
+The multiple levels of indirection through Gitlab Pipeline → Finance VM → Gitlab Runner → Gitlab Jobs → Ingest Flow → Scripts makes tracking environments and secrets difficult. Here is a complete table:
 
 | Content | Location | Notes |
 | :--- | :--- | :--- |
-| Secrets | [Prefect Secret Blocks](https://docs.prefect.io/v3/develop/blocks#built-in-blocks) | eg. GitHub credentials, ODBC connection string | 
-| Prefect deployment script | None | Can be run anywhere after logged into Prefect Cloud. Does not depend on external env. |
-| Prefect Worker | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` | Runs python from pyenv shim, which was set up interactively by installing python via `pyenv` for the `prefect` user |
-| Main Ingest flow: `prh-warehouse/prefect/prw_ingest.py` | <ul><li>[`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod)<br><li>Prefect Secret Blocks</ul> |  We use `.env.prod`, not `.env`.<br>Every prefect flow loads `.env` on execution. Once an env var is set, [`load_dotenv()`](https://saurabh-kumar.com/python-dotenv/) doesn't override it when loading additional files, so environment specific configuration, like `.env.prod` would not be set. |
+| Secrets | [Gitlab Secrets](https://docs.gitlab.com/ci/secrets/secrets_manager/) | eg. Gitlab credentials, ODBC connection string | 
+| Gitlab Pipeline `.gitlab-ci.yml` | None | Can be run anywhere after logged into Gitlab. Does not depend on external env. |
+| Gitlab Runner | systemd definition file under `/etc/systemd/system/prefect-worker-ingest.service` - JOSH NEED JONATHAN HELP | Runs python from pyenv shim, which was set up interactively by installing python via `pyenv` for the `prefect` user |
+| Main Ingest flow | <ul><li>`.env.prod`<br><li>Prefect Secret Blocks</ul> |  We use `.env.prod`, not `.env`.<br>Every prefect flow loads `.env` on execution. Once an env var is set, [`load_dotenv()`](https://saurabh-kumar.com/python-dotenv/) doesn't override it when loading additional files, so environment specific configuration, like `.env.prod` would not be set. |
 | Stage 1 and 2 subflows in [`prh-warehouse/ingest`](https://github.com/pullmanregional/prh-warehouse/tree/main/ingest) | [`prh-warehouse/prefect/.env.prod`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env.prod) | These flows don't get their own env vars. They share the env of `prw_ingest`. They get their configuration as command line args. |
 | Datamart (ie. application-specific) subflows | Each application, in `prefect/.env.prod` | eg. [Streamlit apps](https://github.com/pullmanregional/streamlit/tree/main/explore/prefect) |
 
