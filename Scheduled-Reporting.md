@@ -13,8 +13,8 @@ This will be setup to run on a scheduled pipeline in Gitlab using the Gitlab Run
 The statistical database, an excel sheet called Statistical dBase, is used by the finance team for various reporting efforts. 
 
 The excels files we are attempting to update can be found at:
-Locally - ${workspaceFolder}/data/finance/MONTHLY FINANCIAL REPORTING/PRH Natural Class/<yyyy>/Monthly Financial Reporting*- Full Year.xlsx
-Finance VM - /home/prefect/MonthlyFinancialReporting/PRH Natural Class/<yyyy>/Monthly Financial Reporting*- Full Year.xlsx
+* Locally - ${workspaceFolder}/data/finance/MONTHLY FINANCIAL REPORTING/PRH Natural Class/<yyyy>/Monthly Financial Reporting*- Full Year.xlsx
+* Finance VM - /home/prefect/MonthlyFinancialReporting/PRH Natural Class/<yyyy>/Monthly Financial Reporting*- Full Year.xlsx
 
 ### The flow of the code visualized
 
