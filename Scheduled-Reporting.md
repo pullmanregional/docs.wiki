@@ -20,9 +20,9 @@ The excels files we are attempting to update can be found at:
 
 _We had to make some assumptions please read those at the end as they will make more sense after you step through the flow_
 
-We initally check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
+We initially check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
 
-<img width="1424" height="3110" alt="image" src="https://github.com/user-attachments/assets/72b1c49b-b2d5-4070-a55d-4bdbe3e42106" />
+<img width="1412" height="735" alt="image" src="https://github.com/user-attachments/assets/5eb41048-ea2c-427f-88b5-a901681fc955" />
 
 Next we are looking for all the "Stat Report Card" headings in the first 10 rows to identify which ones we need to update
 
