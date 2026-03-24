@@ -1,21 +1,32 @@
 ## Components ##
 
-The ingest process is divided into 3 Steps:
+The ingest process is divided into 4 Stages:
+
+* ** Stage 1: Step 1 (export)**: Gathers data from data sources to csv files
+* ** Stage 2: Step 1 (extract)**: Ingest raw data to data lake
+* ** Stage 2: Step 2 (transform)**: Compute common data properties, such as [patient empanelment](https://www.careinnovations.org/resources/part-three-the-four-cut-method/), which are stored back into the main database
+* ** Stage 3: Step 1 (load)**: Takes place as part of the "Datamart" section of the warehouse
+* ** Stage 4: Step 1 (reports)**: Runs reports 
+
+### How does this get ran? - Gitlab Runner
+
+Gitlab has a Pipeline which has a set of Jobs which gets executed daily using a <a href=https://docs.gitlab.com/runner/>Gitlab Runner</a> that we have hosted on our Finance VM. The Gitlab Runner grabs the Main branch of code and executes the commands defined in the .gitlab-ci.yml file. Each Stage must complete successfully before the next Stage. A Stage can have multiple Jobs that run as part of that stage. 
+
+###  Stage 1 - Step 1: `/export/<source_system>/run_scripts.py` ###
 
 <details open><summary>Diagram</summary>
-<img width="616" height="531" alt="Ingest drawio" src="https://github.com/user-attachments/assets/78004995-4957-43af-8d6d-0b4dd41a5b04" />
-
+<img width="616" height="441" alt="Export" src="https://github.com/user-attachments/assets/3676cdb0-9403-4bf7-abb7-89587610b153" />
 </details>
 
-* **Step 1 - Stage 2: (extract)**: ingest raw data to data lake
-* **Step 2 - Stage 2: (transform)**: compute common data properties, such as [patient empanelment](https://www.careinnovations.org/resources/part-three-the-four-cut-method/), which are stored back into the main database
-* **Step 3 - Stage 3: (load)**: Takes place as part of the "Datamart" section of the warehouse
+In this phase we gather data from source systems. In many cases we plan to tap into SQL directly if we can for consistency. However some systems will only allow access via APIs. We gather the data from the source system and write that data to csv files. This allows us to have truly raw data that has had irrelevant data removed. We do not do any major transformations during this step.
 
-### Step 1 - Stage 2: `/ingest/main.py` -> `~/ingest/ingest_*` ###
+### Stage 2 - Step 1: `/ingest/main.py` -> `~/ingest/ingest_*` ###
 
-Gitlab has a Pipeline which has a Job of Ingest_Sources which gets executed daily using a <a href=https://docs.gitlab.com/runner/>Gitlab Runner</a> that we have hosted on our Finance VM. The Gitlab Runner grabs the Main branch of code and executes the commands defined in the .gitlab-ci.yml file. This is the second step that occurs after successfully running the Export step. 
+<details open><summary>Diagram</summary>
+<img width="616" height="531" alt="Ingest drawio" src="https://github.com/user-attachments/assets/fcdbe767-f7cf-4906-808d-f102fc871593" />
+</details>
 
-The Ingest_Sources job oversees the execution of stages 1 and 2, both of which are collections of standalone scripts in the `prw_warehouse/ingest` repository.
+The Ingest_Sources job oversees the execution of steps 2 and 3, both of which are collections of standalone scripts in the `prw_warehouse/ingest` repository.
 
 In general, Stage 1 scripts are executed in parallel. Each script is responsible for extracting data from a single source and writing the data to the central Azure SQL database. Minimal transformation of the data is done at this stage. Some simple transformations are applied, which include:
 
@@ -23,17 +34,21 @@ In general, Stage 1 scripts are executed in parallel. Each script is responsible
 * Converting column values to the correct data type
 * Basic calculations, such as converting DOB to age
 
-### Step 2 - Stage 2: `/ingest/main.py` -> `ingest/transform_*` ###
+### Stage 2 - Step 2: `/ingest/main.py` -> `ingest/transform_*` ###
 
 The transform step is part of the execution of the Ingest_Sources Job. Once Stage 1 is complete then this step starts execution. In general, these scripts are also executed in parallel, with a few exceptions where specific transformations need to happen in order. For example, provider names need to be transformed into their canonical values before empanelment can be calculated. Ordering these operations is done in code in `main.py` itself.
 
-### Step 3 - Stage 3: `datamart/*/ingest_datamart.py` ###
+### Stage 3 - Step 1: `datamart/*/ingest_datamart.py` ###
 
 <details open><summary>Diagram</summary>
 <img width="1212" height="541" alt="Datamart drawio" src="https://github.com/user-attachments/assets/a44f000d-0b98-4599-8e90-9e9bed139995" />
 </details>
 
 The Gitlab Pipeline contains a separate Job for each datamart ingest workflow. In Stage 3 of the Pipeline workflow, it triggers each datamart ingest workflow, and they are executed by the Gitlab Runner as a normal top-level workflow. 
+
+###  Stage 4 - Step 1: `/report/*` ###
+
+The reports step generates information that gets written to various reports for leaders to utilizing. The majority of these reports are found on the file share that PRH uses. This can be anything from full new files to inserting data into existing datasets. Overall this is where data gets turned into information that leadership wants to know about in a report format. Dashboard data and data that power users use is housed in the PRH Data warehouses, the S3 buckets seen in the prior stage. 
 
 ## Data Model ##
 
