@@ -48,7 +48,7 @@ The Gitlab Pipeline contains a separate Job for each datamart ingest workflow. I
 
 ###  Stage 4 - Step 1: `/report/*` ###
 
-The reports step generates information that gets written to various reports for leaders to utilizing. The majority of these reports are found on the file share that PRH uses. This can be anything from full new files to inserting data into existing datasets. Overall this is where data gets turned into information that leadership wants to know about in a report format. Dashboard data and data that power users use is housed in the PRH Data warehouses, the S3 buckets seen in the prior stage. 
+The reports step generates information that gets written to various reports for leaders to utilize. The majority of these reports are found on the file share that PRH uses. This can be anything from full new files to inserting data into existing datasets. Overall, this is where data gets turned into information that leadership wants to know about in a report format. Dashboard data and data that power users use is housed in the PRH Data warehouses, the S3 buckets seen in the prior stage. 
 
 ## Data Model ##
 
