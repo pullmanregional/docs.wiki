@@ -23,7 +23,7 @@ In general, Stage 1 scripts are executed in parallel. Each script is responsible
 * Converting column values to the correct data type
 * Basic calculations, such as converting DOB to age
 
-### Step 2 - Stage 2: `ingest/transform_*` ###
+### Step 2 - Stage 2: `/ingest/main.py` -> `ingest/transform_*` ###
 
 The transform step is part of the execution of the Ingest_Sources Job. Once Stage 1 is complete then this step starts execution. In general, these scripts are also executed in parallel, with a few exceptions where specific transformations need to happen in order. For example, provider names need to be transformed into their canonical values before empanelment can be calculated. Ordering these operations is done in code in `main.py` itself.
 
