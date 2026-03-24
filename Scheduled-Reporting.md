@@ -18,7 +18,7 @@ The excels files we are attempting to update can be found at:
 
 ### The flow of the code visualized
 
-_We had to make some assumptions please read those at the end as they will make more sense after you step through the flow_
+**_We had to make some assumptions please read those at the end as they will make more sense after you step through the flow._**
 
 We initially check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
 
