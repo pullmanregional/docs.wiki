@@ -62,15 +62,15 @@ In general:
 
 * Gitlab Runners are configured by environmental variables, command line arguments, and Gitlab secrets. `.gitlab-ci.yml` defines what is being used. 
 
-### Prefect Flows ###
-Every project containing Prefect workflows will have a `prefect/` directory with the Prefect workflow code. Configuration is provided though environmental variables, which are set in:
+### Gitlab Runners, Pipelines, and Jobs) ###
+Every directory that executes using the Gitlab Pipeline define in `.gitlab-ci.yml` will have two .env files:
 
-* `prefect/.env.prod`: which defines the execution environment for prod
-* `prefect/.env.dev`: loaded during local development. Update this file as needed while working locally.
+* `.env.prod`: which defines the execution environment for prod
+* `.env.dev`: loaded during local development. Update this file as needed while working locally.
 
-Set `PRW_ENV=prod` or `PRW_ENV=dev` to define the environment file to use before executing the flow. 
+The Gitlab Pipeline define in `.gitlab-ci.yml` handles that .env file to use for the flow. You may need to run `source .env.dev` while working locally. 
 
-The env files are read using `load_dotenv()` at the top of each Prefect flow script. Configuration that needs to be passed on, such as a dataset's source data directory, are given as command line arguments to the ingest script(s).
+The env files are read using `source .env.dev` as defined in each step of the Gitlab Pipeline. Configuration that needs to be passed on, such as a dataset's source data directory, are given as command line arguments to the ingest script(s). These can be found for production in the pipeline yaml `.gitlab-ci.yml` or locally in `launch.json`.
 
 The env vars that are shared in common across all Prefect flows are:
 
