@@ -30,8 +30,7 @@ The transform step is part of the execution of the Ingest_Sources Job. Once Stag
 ### Step 3 - Stage 3: `datamart/*/ingest_datamart.py` ###
 
 <details open><summary>Diagram</summary>
-<img width="1531" height="641" alt="Datamart drawio" src="https://github.com/user-attachments/assets/00766085-1a24-4aea-8d04-55bc3021c83f" />
-
+<img width="1212" height="541" alt="Datamart drawio" src="https://github.com/user-attachments/assets/a44f000d-0b98-4599-8e90-9e9bed139995" />
 </details>
 
 The Gitlab Pipeline contains a separate Jobs for each datamart ingest workflow. In the final stage of the Pipeline workflow, it triggers each datamart ingest workflow, and they are executed by the Gitlab Runner as a normal top-level workflow. 
