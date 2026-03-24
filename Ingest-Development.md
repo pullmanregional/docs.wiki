@@ -77,12 +77,12 @@ The env vars that are shared in common across all Prefect flows are:
 * `PRW_ENV`: `prod` or `dev`
 * `PRW_CONN`: connection string for the main PRW database
 
-This pattern applies to both the main ingest flow and the datamart ingest flows.
+This pattern applies to both the main ingest, Stage 2, and the datamart, Stage 3, flows.
 
 
 ### Ingest Scripts ###
 
-The main ingest scripts live in `prh-warehouse/ingest/`. Stage 1 scripts are named `ingest_*.py` and stage 2 scripts are named `transform_*.py`. Stage 3, or datamart ingest scripts, are co-located with their Prefect flow. The Prefect flow script is named `prefect/flow.py`, and the ingest script is named `prefect/ingest_*.py`.
+The main ingest scripts live in `prh-warehouse/ingest/`. Stage 2 ingest scripts are named `ingest_*.py` and transformation scripts are named `transform_*.py`. Stage 3, or datamart ingest scripts, are located in `prh-warehouse/datamart/`.
 
 Configuration is provided to these scripts by command line arguments. Common command line arguments are defined in `prw_common/cli_utils.py` and include:
 
