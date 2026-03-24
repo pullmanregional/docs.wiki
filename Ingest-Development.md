@@ -50,29 +50,17 @@ Report subflows, which create specific reports for departments, are co-located w
 
 ## Dependencies ##
 
-Dependencies are managed in [`prh-warehouse/prefect/Pipfile`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/Pipfile). Dependencies are also listed out on the [[Prefect Operations]] page. 
+Dependencies are managed in `uv`
 
-For local development, you can use a virtual environment to run the ingest pipeline. Use `pipenv` to create the virtual environment. The environment name will be `prefect-prh-warehouse` which is defined in [`prefect/.env`](https://github.com/pullmanregional/prh-warehouse/blob/main/prefect/.env):
-```
-cd prh-warehouse/prefect
-pipenv install
-
-# Run ingest commands using pipenv run ...
-```
-
-In production, the ingest process is executed by a Prefect Worker, so the user's environment is the ingest execution environment. In this case, dependencies need to be installed into the system python for the user, `prefect`, who owns the Prefect Worker process. Install using `pipenv`:
-```
-pipenv install --system -v
-```
+For local development, you use `uv` the exact same way the pipeline does as you will see in the pipeline yaml `.gitlab-ci.yml`. `launch.json` is used to debug the code locally. You will see the `uv run python <script>.py` commands in `launch.json` file. `uv run python <script>.py` builds the .venv and gathers dependencies and executes the code. This keeps the way we build our venv and dependencies consistent from development to production.
 
 ## Configuration ##
 
-In production, the data ingest pipeline starts with `prw_ingest`, which then finishes by kicking off all of the datamart flows. All of these flows are executed by the Prefect worker, and we use environmental variables to parameterize their behavior. See the [section below](#environments-and-secrets) for how environment variables and secrets are managed.
+In production, we use environmental variables and arguments defined in `.gitlab-ci.yml` to parameterize their behavior. See the [section below](#environments-and-secrets) for how environment variables and secrets are managed.
 
 In general:
 
-* Prefect flows are configured by environmental variables and Prefect secret blocks
-* Ingest scripts are configured by command line arguments
+* Gitlab Runners are configured by environmental variables, command line arguments, and Gitlab secrets. `.gitlab-ci.yml` defines what is being used. 
 
 ### Prefect Flows ###
 Every project containing Prefect workflows will have a `prefect/` directory with the Prefect workflow code. Configuration is provided though environmental variables, which are set in:
