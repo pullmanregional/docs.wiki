@@ -22,6 +22,13 @@ We are looking only at the current year and editing its file. The exception is i
 
 **_We had to make some assumptions please read those at the end as they will make more sense after you step through the flow._**
 
+The very first step we take is getting all the metric data we need to load into the spreadsheet into a uniform Pandas DataFrame. 
+We first get all data from prw_metrics. Then we calculate pesudo metrics, these are metrics that don't exist in the prw_metrics table but that we need to calculate for injection of data into the excel file. These pesudo metrics will be things that only finance cares about OR should not be readily available metrics for a random user in the hospital. 
+
+Pseudo metrics get calculated to the same format as the metrics table to make it easier to work with the dataframe during the injection of data.
+
+![Statistical_dbase drawio](https://github.com/user-attachments/assets/decf455a-26b1-43bd-80cb-b18061c829f1)
+
 We initially check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
 
 <img width="1412" height="735" alt="image" src="https://github.com/user-attachments/assets/5eb41048-ea2c-427f-88b5-a901681fc955" />
