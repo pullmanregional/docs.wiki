@@ -27,7 +27,7 @@ We first get all data from prw_metrics. Then we calculate pesudo metrics for inj
 
 Pseudo metrics get calculated to the same format as the metrics table to make it easier to work with the dataframe during the injection of data. 
 
-<img width="693" height="152" alt="Statistical_dbase drawio" src="https://github.com/user-attachments/assets/0b609272-a780-49f6-bffe-be49b634eb3c" />
+<img width="693" height="152" alt="Statistical_dbase drawio" src="https://github.com/user-attachments/assets/35db28cb-1740-4392-976b-b877a57d9581" />
 
 We check to make sure we can get to the path that is defined and then attempt to find the "Statistical dBase" worksheet in the workbook. 
 
