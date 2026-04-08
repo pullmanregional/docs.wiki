@@ -29,7 +29,7 @@ Pseudo metrics get calculated to the same format as the metrics table to make it
 
 <img width="693" height="152" alt="Statistical_dbase drawio" src="https://github.com/user-attachments/assets/0b609272-a780-49f6-bffe-be49b634eb3c" />
 
-We check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
+We check to make sure we can get to the path that is defined and then attempt to find the "Statistical dBase" worksheet in the workbook. 
 
 <img width="1412" height="735" alt="image" src="https://github.com/user-attachments/assets/5eb41048-ea2c-427f-88b5-a901681fc955" />
 
@@ -55,7 +55,7 @@ We then make a list of values that need to be updated. We keep all values even w
 
 We then write data to all of the cells using a lambda function on the dataframe. 
 
-If all is successful, we then save the workbook, close it, and move onto the next workbook if one exists. 
+If all is successful, we then save the workbook, close it. 
 
 ### Assumptions that were made
 * Columns for the years will always be Jan - Dec of a given calendar year in sequential order.
