@@ -23,25 +23,25 @@ We are looking only at the current year and editing its file. The exception is i
 **_We had to make some assumptions please read those at the end as they will make more sense after you step through the flow._**
 
 The very first step we take is getting all the metric data we need to load into the spreadsheet into a uniform Pandas DataFrame. 
-We first get all data from prw_metrics. Then we calculate pesudo metrics, these are metrics that don't exist in the prw_metrics table but that we need to calculate for injection of data into the excel file. These pesudo metrics will be things that only finance cares about OR should not be readily available metrics for a random user in the hospital. 
+We first get all data from prw_metrics. Then we calculate pesudo metrics for injection of data into the excel file. These pesudo metrics will be things that only finance cares about and do not natively exist in any table for us to draw into the Pandas Dataframe. 
 
-Pseudo metrics get calculated to the same format as the metrics table to make it easier to work with the dataframe during the injection of data.
+Pseudo metrics get calculated to the same format as the metrics table to make it easier to work with the dataframe during the injection of data. 
 
 <img width="693" height="152" alt="Statistical_dbase drawio" src="https://github.com/user-attachments/assets/0b609272-a780-49f6-bffe-be49b634eb3c" />
 
-We initially check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
+We check to make sure we can get to the paths that are defined and then attempt to find the "Statistical dBase" worksheet in each workbook. 
 
 <img width="1412" height="735" alt="image" src="https://github.com/user-attachments/assets/5eb41048-ea2c-427f-88b5-a901681fc955" />
 
-Next we are looking for all the "Stat Report Card" headings in the first 10 rows and 5 columns to identify which column all of the headings are in.
+Next, we are looking for the "Stat Report Card" heading in the first 10 rows and 5 columns to identify which column all of the headings are in.
 
 <img width="668" height="474" alt="image" src="https://github.com/user-attachments/assets/66b7f489-9847-4351-8329-549e96eabfca" />
 
-We shift down 2 rows and over 1 column to get the date that is listed. If any of these do not have a date then they need to throw an error as it is incorrectly formatted.
+We shift down 2 rows and over 1 column to get the date that is listed. If this cell does not have a date then python will throw an error as the file is incorrectly formatted.
 
 <img width="694" height="434" alt="image" src="https://github.com/user-attachments/assets/89f4eef0-457f-4c46-a107-04da09ae8f51" />
 
-Starting from the first heading in the list that we have defined in the system; we start to make pairs based on the high level Primary heading and then the subheading along with they year: Orange would be the Primary heading (STAT REPORT CARD IS INCLUDED) and yellow would be the subheading. Note that some subheadings don't really belong to the Primary heading but that is fine it's simply to make a map of where things are at. 
+Starting from the first heading in the list that we have defined in the python file; we start to make pairs based on the high level Primary heading and then the subheading along with they year: Orange would be the Primary heading (STAT REPORT CARD IS INCLUDED) and yellow would be the subheading. Note that some subheadings don't really belong to the Primary heading but that is fine it's simply to make a map of where things are at. 
 
 <img width="697" height="430" alt="image" src="https://github.com/user-attachments/assets/60b752b3-9d52-4fef-9c5b-29f4adba9aa8" />
 
@@ -49,7 +49,7 @@ Now that we have (Primary heading, subheading, cell location of subheading, and 
 
 We make the assumption that month/year is always Jan - Dec in sequential order. If the headers were to change the code does not adapt to that.
 
-We take all of our combinations and create yyyy-mm combos so we can look up the values from the metrics data based on the param value in the metrics table. 
+We take all of our combinations and create yyyy-mm combos so we can look up the values from the metrics data based on the param value in the metrics dataframe. 
 
 We then make a list of values that need to be updated. We keep all values even when not defined or 0 as 0 that way we will always overwrite data in cells. 
 
@@ -59,8 +59,7 @@ If all is successful, we then save the workbook, close it, and move onto the nex
 
 ### Assumptions that were made
 * Columns for the years will always be Jan - Dec of a given calendar year in sequential order.
-* We simply skip a worksheet/workbook when/if it errors. We don't halt everything. Figured we should update the ones we can.
-* All headers will always be in line with the STAT REPORT CARD heading.
+* All headers will always be in the same column with the STAT REPORT CARD heading.
 * That the subheadings will not be moved under another Primary heading without us knowing about it. 
 * That the first date reference for STAT REPORT CARD is always down 2 rows and over 1 column.
 * When we reach a cell with "Production" in it we have gone as far as we should. 
