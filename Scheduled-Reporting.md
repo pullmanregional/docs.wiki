@@ -4,9 +4,9 @@ The intent of this is to update or generate any files on the fileshare(s) that n
 
 ## Entrypoints
 
-The main entry point for scheduled reporting is /report/scheduled/main.py
+The main entry point for scheduled reporting is /report/run_py_scripts.py
 
-This will be setup to run on a scheduled pipeline in Gitlab using the Gitlab Runner we have hosted on our Finance VM. 
+This is setup to run on a scheduled pipeline in Gitlab using the Gitlab Runner we have hosted on our Finance VM. Currently named PY_REPORT in the pipeline yaml file. 
 
 ## Updating Statistical Database  
 
@@ -16,6 +16,8 @@ The excels files we are attempting to update can be found at:
 * Locally - ${workspaceFolder}/data/finance/MONTHLY FINANCIAL REPORTING/PRH Natural Class/<yyyy>/Monthly Financial Reporting*- Full Year.xlsx
 * Finance VM - /home/prefect/MonthlyFinancialReporting/PRH Natural Class/<yyyy>/Monthly Financial Reporting*- Full Year.xlsx
 
+We are looking only at the current year and editing its file. The exception is in January we look back to last year to update all of the data. 
+
 ### The flow of the code visualized
 
 **_We had to make some assumptions please read those at the end as they will make more sense after you step through the flow._**
@@ -24,17 +26,17 @@ We initially check to make sure we can get to the paths that are defined and the
 
 <img width="1412" height="735" alt="image" src="https://github.com/user-attachments/assets/5eb41048-ea2c-427f-88b5-a901681fc955" />
 
-Next we are looking for all the "Stat Report Card" headings in the first 10 rows to identify which ones we need to update.
+Next we are looking for all the "Stat Report Card" headings in the first 10 rows and 5 columns to identify which column all of the headings are in.
 
-<img width="961" height="476" alt="image" src="https://github.com/user-attachments/assets/4b75c2d3-2b0e-421c-98ef-7adc8a58feb9" />
+<img width="668" height="474" alt="image" src="https://github.com/user-attachments/assets/66b7f489-9847-4351-8329-549e96eabfca" />
 
 We shift down 2 rows and over 1 column to get the date that is listed. If any of these do not have a date then they need to throw an error as it is incorrectly formatted.
 
-<img width="960" height="444" alt="image" src="https://github.com/user-attachments/assets/0ad15d10-6b26-4dad-8ba6-643221f4889c" />
+<img width="694" height="434" alt="image" src="https://github.com/user-attachments/assets/89f4eef0-457f-4c46-a107-04da09ae8f51" />
 
 Starting from the first heading in the list that we have defined in the system; we start to make pairs based on the high level Primary heading and then the subheading along with they year: Orange would be the Primary heading (STAT REPORT CARD IS INCLUDED) and yellow would be the subheading. Note that some subheadings don't really belong to the Primary heading but that is fine it's simply to make a map of where things are at. 
 
-<img width="950" height="434" alt="image" src="https://github.com/user-attachments/assets/19716ad9-74a4-4b21-987d-7647a1ea9277" />
+<img width="697" height="430" alt="image" src="https://github.com/user-attachments/assets/60b752b3-9d52-4fef-9c5b-29f4adba9aa8" />
 
 Now that we have (Primary heading, subheading, cell location of subheading, and the year) we take that and map it to a big list of translations to their respective metrics. This gets us the metric we need to look up for each row. 
 
