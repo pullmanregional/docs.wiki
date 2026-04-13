@@ -114,22 +114,22 @@ To add packages to the venv you add them using UV and uv will include them on th
 
 ### Main Ingest Flow ###
 
-Pull the warehouse code to C:\devtools\prh-warehouse\ you can do this by doing the following on a fresh install:
-cd C:\
-mkdir devtools
-cd devtools
-git clone https://gitlab.com/pullmanregional/prh-warehouse.git
-git submodule update --init --recursive
+Pull the warehouse code to `C:\devtools\prh-warehouse\` you can do this by doing the following on a fresh install:
+`cd C:\`
+`mkdir devtools`
+`cd devtools`
+`git clone https://gitlab.com/pullmanregional/prh-warehouse.git`
+`git submodule update --init --recursive`
 
 You can alternatively use your SSH clone if your SSH key is setup within Gitlab. 
 
 Make sure you have uv installed. 
 You will need to set the path to your uv install location in the system environment variables path if uv is not found as a terminal command. 
 To mirror the windows location that others are using:
-pip install uv --target C:\devtools\pythonPackages\
+`pip install uv --target C:\devtools\pythonPackages\`
 
 Open a new terminal window or use your existing terminal. 
-You can repeat the build steps above for each directory \ingest, \data-mart, \report, \export. 
+You can repeat the build steps above for each directory \ingest, \data-mart, \report, \export. We will use ingest as an example.
 `cd C:\devtools\prh-warehouse\ingest\`
 `uv build`
 You now have a .venv file in the path. Be sure this is true do a `dir` to make sure it exists. If it doesn't then troubleshoot uv. 
@@ -138,7 +138,7 @@ Now that your .venv is in place. Open your project in VS Code at the root `C:\de
 
 In your quick access toolbar, enter ">" to get to the "Show and Run Commands >" option. 
 Select: "Python Select Interpreter" 
-Your first time doing this you need to "Enter interpreter path..." and navigate to C:\devtools\prh-warehouse\ingest\.venv\Scripts\python.exe
+Your first time doing this you need to "Enter interpreter path..." and navigate to `C:\devtools\prh-warehouse\ingest\.venv\Scripts\python.exe`
 
 You'll now want to copy the data from our file share locally into C:\devtools\prh-warehouse\data\.
 
