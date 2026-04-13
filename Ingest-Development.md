@@ -98,11 +98,9 @@ The multiple levels of indirection through Gitlab Pipeline → Finance VM → Gi
 | Content | Location | Notes |
 | :--- | :--- | :--- |
 | Secrets | [Gitlab Secrets](https://docs.gitlab.com/ci/secrets/secrets_manager/) | eg. Gitlab credentials, ODBC connection string | 
-| Gitlab Pipeline `.gitlab-ci.yml` | None | Can be run anywhere after logged into Gitlab. Does not depend on external env. |
-| Gitlab Runner | systemd definition file under `/etc/systemd/system/gitlab-runner.service` | Runs python from pyenv shim, which was set up interactively by installing python via `pyenv` for the `prefect` user |
-| Main Ingest flow | <ul><li>`.env.prod`<br><li>Gitlab Secrets</ul> |  We use `.env.prod`, not `.env`.<br>Every Gitlab pipeline loads `.env` on execution. Once an env var is set, [`load_dotenv()`](https://saurabh-kumar.com/python-dotenv/) doesn't override it when loading additional files, so environment specific configuration, like `.env.prod` would not be set. |
-| Stage 1 subflow in [`prh-warehouse/ingest`](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main/ingest) | [`prh-warehouse/prefect/.env.prod`](https://gitlab.com/pullmanregional/prh-warehouse/-/blob/main/ingest/.env.prod?ref_type=heads) | These flows don't get their own env vars. They share the env of `prw_ingest`. They get their configuration as command line args. |
-| Datamart (ie. application-specific) subflows | Each application, in `<application>/.env.prod` | eg. [Streamlit apps](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main/datamart?ref_type=heads) |
+| Gitlab Pipeline `.gitlab-ci.yml` | None | Gets executed from Gitlab. |
+| Gitlab Runner | systemd definition file under `/etc/systemd/system/gitlab-runner.service` | No notes |
+| Main Ingest flow | <ul><li>`.env.prod`<br><li>Gitlab Secrets</ul> |  We use `.env.prod`, not `.env`.<br>Every Gitlab pipeline loads `.env.prod` on execution. Once an env var is set, [`load_dotenv()`](https://saurabh-kumar.com/python-dotenv/) doesn't override it when loading additional files, so environment specific configuration, like `.env.prod` would not be set. |
 
 #### Virtual Environments for Datamart Ingest ####
 
