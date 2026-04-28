@@ -107,9 +107,32 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
 
 ## Setup and Configure Streamlit App
 
+1. On your local machine in the prw projects. You will find prw_common. With in prw_common there is an encrypt.py file. You may need to install cryptography with `pip install cryptography -t C:\devtools\pythonPackages\bin`. Your target directory may vary.  
+   ```
+   cd C:\devtools\prh-warehouse\prw_common
+   python3 encrypt.py
+   ```
+Copy the output of that file to 1Password or another approved password management solution. This will be the KEY for the datamart.
+1. Navigate to Gitlab in the browser to [pullmanregional/prh-warehouse > Settings > CI/CD > Variables](https://gitlab.com/pullmanregional/prh-warehouse/-/settings/ci_cd#js-cicd-variables-settings)
+1. Add a new key PRH_WarehouseNameHere_DATA_KEY
+   1. Fill in the fields
+   1. Change setting to masked and hidden
+   1. Save
+1. Test the datamart connection to S3. This should simply work as connections will share the S3url and S3auth. Within the .gitlab-ci.yml file you will see the datamart section. You'll notice most of them follow a similar pattern. Copy one of those and update the name, the pushd path, and the variables that are specific to the datamart such as "PRH_BIRTHPLACE" should be "PRH_YourDatamartName"
+   ```
+   datamart_birthplace:
+     <<: *datamart_template
+	  script: |
+	    pushd datamart/birthplace
+	    set -a; source .env.${PRW_ENV:-prod}
+    uv run python ingest_datamart.py --prw "${PRW_CONN_RO}" --out "${PRH_BIRTHPLACE_ENCRYPTED_DB_FILE}" --key "${PRH_BIRTHPLACE_DATA_KEY}" --s3url "${S3_DATASET_URL}" --s3auth "${S3_DATASET_AUTH}"
+   ```
+1. Navigate to [build > pipeline schedules](https://gitlab.com/pullmanregional/prh-warehouse/-/pipeline_schedules) and run the warehouse pipeline OR go to [pipelines > new pipeline > Set DATAMARTS to true > and new pipeline](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines). 
+   1. If unsuccessful, troubleshoot and fix the pipeline
+1. Assuming this was successful, the next step is to wireup the keys and code on the Hetzner VM.
 1. Streamlit apps are in the private monorepo [pullmanregional/dashboards](https://github.com/pullmanregional/dashboards/tree/main/streamlit)
-1. Create a GitHub PAT for a user with access to the organization
-   1. Go to Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token
+1. Create a Gitlab PAT for a user with access to the organization
+   1. Go to [User Settings > Access > Personal access tokens > Fine-grained tokens > Generate new token](https://gitlab.com/-/user_settings/personal_access_tokens?state=active&sort=expires_asc)
    1. Set Resource owner to pullmanregional
    1. Add read-only permissions for: Content and Metadata
 1. Checkout with deploy user
@@ -129,3 +152,4 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    ```
    uv sync
    ```
+  
