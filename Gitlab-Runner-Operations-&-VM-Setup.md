@@ -14,11 +14,36 @@ View all workflows on the [Github `prh-warehouse` project page](https://github.c
   sudo useradd -m -g prefect -G prefect prefect
   sudo passwd -l prefect   # Disable password-based login
   ```
-- Ensure network share access. `mount` is currently run interactively each time the server resets using `/home/prefect/bin/mount-filegroup`. See [Ubuntu Docs](https://ubuntu.com/server/docs/how-to-mount-cifs-shares-permanently) to set up auto-mount.
+- Ensure network share access. Mounting drives now occurs permanently through `/etc/fstab` using a service account named `svc-smb-finvm` managed by IT. See [Ubuntu Docs](https://ubuntu.com/server/docs/how-to-mount-cifs-shares-permanently) to set up permanent auto-mount.
   ```
   sudo apt-get install cifs-utils
+
+  #contains the username, password, and domain for the connection to the file share(s). 
+  /home/prefect/.smbcredentials 
+
+  #on the .smbcredentials file to limit the scope of access to the prefect user.
+  chmod 600  
   mkdir /home/prefect/<mount-point-for-share>
-  mount -t cifs -o ro,username='<user-with-access>' //<share-ip>/<path-to-share> /home/prefect/<mount-point-for-share>
+
+  #find the user ID of the prefect user. Currently 1002. 
+  cat /etc/passwd 
+
+  #make a backup of the /etc/fstab for rollback if needed
+  sudo cp /etc/fstab /etc/fstab.bak 
+  sudo vim /etc/fstab
+  # update the fstab file with this; update the paths and the user ids. 
+  //filegroups.prh.pullmanregional.org/groups/Dashboard /home/prefect/Dashboard cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,x-systemd.automount,nofail 0 0
+
+  #Verify updates are working and reload
+  # to test the new mounts
+  sudo mount -a 
+  # to check for invalid UUIDs, filesystem types, or mount points.
+  sudo findmnt --verify 
+  # or blkid to ensure the UUIDs in /etc/fstab match the actual partition UUIDs.
+  lsblk -f 
+  # **ONLY IF THERE ARE NO ERRORS** to update the system manager with the new fstab changes
+  sudo systemctl daemon-reload 
+  
   ```
 - Install runner. Go to the [GitHub project's Settings > Actions > Runners](https://github.com/pullmanregional/prh-warehouse/settings/actions/runners). Click `New self-hosted runner`, and follow the instructions.
 
