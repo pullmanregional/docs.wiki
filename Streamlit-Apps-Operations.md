@@ -107,10 +107,10 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
 
 ## Setup and Configure Streamlit App
 
-1. On your local machine in the prw projects. You will find prw_common. With in prw_common there is an encrypt.py file. You may need to install cryptography with `pip install cryptography -t C:\devtools\pythonPackages\bin`. Your target directory may vary.  
+1. On your local machine in the prw projects. You will find prw_common. With in prw_common there is an encrypt.py file. 
    ```
    cd C:\devtools\prh-warehouse\prw_common
-   python3 encrypt.py
+   uv run --with cryptography --script encrypt.py
    ```
 Copy the output of that file to 1Password or another approved password management solution. This will be the KEY for the datamart.
 1. Navigate to Gitlab in the browser to [pullmanregional/prh-warehouse > Settings > CI/CD > Variables](https://gitlab.com/pullmanregional/prh-warehouse/-/settings/ci_cd#js-cicd-variables-settings)
