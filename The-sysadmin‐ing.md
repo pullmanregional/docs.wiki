@@ -1,3 +1,7 @@
+
+<img width="775" height="394" alt="ServerVM" src="https://github.com/user-attachments/assets/f622a20f-8f64-4382-9f2d-863cb9826c02" />
+
+
 # Our VMs and Config details
 
 ## Financial Dashboard VM
