@@ -15,7 +15,7 @@ PRH needed to produce a single source of truth for some core metrics that are ut
 * PRH-Warehouse project handles the ETL. 
 * HUGO is used to generate the static pages.
 * Gitlab Runner - triggers the pipeline to run and moves HTML, CSS, and JS files to our web server via SFTP. 
-* Hetzner VM runs our web server, so it is accessible offsite, still requiring a PRH login. It uses NGINX to host and proxy traffic to /metrics as well as other dashboards that are hosted there. 
+* Hetzner VM runs our web server, so it is accessible offsite, still requiring a PRH login. It uses Ngnix to host and proxy traffic to /metrics as well as other dashboards that are hosted there. 
 
 # Deeper details for Data Analytics Team:
 ## [PRH-Warehouse](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main)
@@ -30,15 +30,15 @@ In order to generate the static pages you can simply `cd {PRH-Warehouse}/metrics
 ## Pipeline Flow
 ### Gitlab Pipeline
 As you have likely seen in other pieces of our documentation. We are currently using Gitlab pipelines with a Gitlab runner to execute our code. 
-Within the .gitlab-ci.yml file, that lives in the prh-warehouse project, you will find "generate_hugo_static_html_files:". This section defines the process for generating the pages for hosting on the Hetzner VM. As described above, it runs generate_metrics_site.py to generate all of the .md files. After completing that it swaps to the metrics-site directory and runs the `hugo` command. It then uses a Gitlab variable to create a temporary private key to use for scp over SFTP to the Hetzner VM. It writes all of the files to a user on the Hetzner VM called `WEBSTATIC`. This is important to note as it is separate from our `deploy` user for dashboards. After everything is written to the Hetzner VM we then remove the temporary private key from the server.
+Within the .gitlab-ci.yml file, that lives in the prh-warehouse project, you will find "generate_hugo_static_html_files:". This section defines the process for generating the pages for hosting on the Hetzner VM. As described above, it runs generate_metrics_site.py to generate all of the .md files. After completing that it swaps to the metrics-site directory and runs the `hugo` command. It then uses a Gitlab variable to create a temporary private key to use for scp over SFTP to the Hetzner VM. It writes all of the files to a user on the Hetzner VM called `webstatic`. This is important to note as it is separate from our `deploy` user for dashboards. After everything is written to the Hetzner VM we then remove the temporary private key from the server.
 ### Hosting the site
-On the Hetzner VM we are using Nginx to proxy the traffic to our sites. The configuration for this can be found on the Hetzner VM under: `/etc/nginx/sites-available/dashboards-https-proxy`
-If you ever need to find the logs for Nginx you can find those on the VM here:
+On the Hetzner VM we are using Ngnix to proxy the traffic to our sites. The configuration for this can be found on the Hetzner VM under: `/etc/nginx/sites-available/dashboards-https-proxy`
+If you ever need to find the logs for Ngnix you can find those on the VM here:
 `/var/log/nginx/`
 Also, if you ever make a configuration change to the config run the following before and after a change to ensure the message is the same:
 `nginx -t`
-If the messages do not match then DO NOT reload nginx. Resolve errors first in the config before reloading. 
-In order to reload nginx run:
+If the messages do not match then DO NOT reload Ngnix. Resolve errors first in the config before reloading. 
+In order to reload Ngnix run:
 `sudo systemctl reload nginx`
 
 Specifically, the configs we added were the following:
@@ -49,13 +49,12 @@ Specifically, the configs we added were the following:
     include /etc/nginx/oauth2-proxy-auth.conf;
   }`
 
-This take our root url, https://data.prh.app/, and looks for any https://data.prh.app/metrics requests. It redirects those to the /home/webstatic/public directory and looks for index.html to return to the user. If that fails it will send a 404 to the user. Arguably the most important part is `include /etc/nginx/oauth2-proxy-auth.conf;` as this forces the Oauth2 login making the site only available to PRH Employees. 
+This takes our root url, https://data.prh.app/, and looks for any https://data.prh.app/metrics requests. It redirects those to the /home/webstatic/public directory and looks for index.html to return to the user. If that fails it will send a 404 to the user. Arguably the most important part is `include /etc/nginx/oauth2-proxy-auth.conf;` as this forces the Oauth2 login making the site only available to PRH Employees. 
 
-We also made one other change that keeps the favicon.ico/favicon.png consistent across all of our sites on that host. It gives us one file to manage `/home/webstatic/public/favicon.png` in order to update all favicon.ico/favicon.png. If you also are not a nginx regex master, `~ /.*favicon\.(ico|png)$`, looks for any url request and finds favicon.ico or favicon.png where it is the end of the url string ($). So if someone entered `https://data.prh.app/favicon.png/metrics` it would not be redirected as it is not the last piece of the url. However, `https://data.prh.app/josh/thinks/this/is/pretty/cool/favicon.png` will resolve to the favicon, try it out! 
+We also made one other change that keeps the favicon.ico/favicon.png consistent across all of our sites on that host. It gives us one file to manage `/home/webstatic/public/favicon.png` in order to update all favicon.ico/favicon.png. If you also are not a Ngnix regex master, `~ /.*favicon\.(ico|png)$`, looks for any url request and finds favicon.ico or favicon.png where it is the end of the url string ($). So if someone entered `https://data.prh.app/favicon.png/metrics` it would not be redirected as it is not the last piece of the url. However, `https://data.prh.app/josh/thinks/this/is/pretty/cool/favicon.png` will resolve to the favicon, try it out! 
 
 `location ~ /.*favicon\.(ico|png)$ {
     alias /home/webstatic/public/favicon.png;
     expires 1d;
     access_log off;
   }`
-
