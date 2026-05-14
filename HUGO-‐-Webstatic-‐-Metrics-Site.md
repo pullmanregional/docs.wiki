@@ -27,7 +27,7 @@ It also writes the data to {PRH-Warehouse}/metrics-site/data/metrics.json
 This directory contains ./layouts/_shortcodes/json-table.html which is the custom code used to define how to display the datatable on the metrics pages. This is not generated it is custom code we wrote written into the directory. 
 In order to generate the static pages you can simply `cd {PRH-Warehouse}/metrics-site/` and run `hugo` this should create and insert or update the ./public directory.
   
-## Pipeline Flow
+## Pipeline Flow and Site Hosting
 ### Gitlab Pipeline
 As you have likely seen in other pieces of our documentation. We are currently using Gitlab pipelines with a Gitlab runner to execute our code. 
 Within the .gitlab-ci.yml file, that lives in the prh-warehouse project, you will find "generate_hugo_static_html_files:". This section defines the process for generating the pages for hosting on the Hetzner VM. As described above, it runs generate_metrics_site.py to generate all of the .md files. After completing that it swaps to the metrics-site directory and runs the `hugo` command. It then uses a Gitlab variable to create a temporary private key to use for scp over SFTP to the Hetzner VM. It writes all of the files to a user on the Hetzner VM called `webstatic`. This is important to note as it is separate from our `deploy` user for dashboards. After everything is written to the Hetzner VM we then remove the temporary private key from the server.
