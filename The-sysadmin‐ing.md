@@ -30,6 +30,8 @@ Links:
 Point of contact if SSH isn't working or something else has gone wrong:
 * Jonathan Lee
 
+A few processes that are needed that are controlled by systemd are nginx, oauth2-proxy, and redis (which oauth2-proxy needs)
+
 # Patching/updates
 In order to patch the servers you can run:
 `sudo apt update && sudo apt upgrade -y`
