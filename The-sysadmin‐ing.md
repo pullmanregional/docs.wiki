@@ -81,3 +81,48 @@ https://github.com/pullmanregional/docs/wiki/OAuth2-Configuration
 https://github.com/pullmanregional/docs/wiki/Streamlit-Apps-Operations
 ### Financial Dashboard VM Gitlab Runner Config
 https://github.com/pullmanregional/docs/wiki/Gitlab-Runner-Operations-&-VM-Setup
+
+
+
+### Financial Dashboard VM Permanent File Mounts:
+svc-smb-finvm - putting the service account here as a searchable breadcrumb
+
+Permanent Mounts (``/etc/fstab``)
+Manual mounts disappear after a reboot. To make a mount persistent, you must add an entry to the /etc/fstab file. 
+
+This covers the details of the permanent file mounts for the FinanceVM
+
+`` /home/prefect/.smbcredentials``
+	Credentials are located in ``/home/prefect/.smbcredentials``
+	It is important to ensure the domain is listed in this file we ran into issues attempting to mount without the domain listed. 
+	The credentials should be ``chmod 600`` to limit the scope of access to only the prefect user. 
+
+BEFORE EDITING ``sudo cp /etc/fstab /etc/fstab.bak`` make a copy
+/etc/fstab
+
+```
+	//filegroups.prh.pullmanregional.org/groups/Dashboard /home/prefect/Dashboard cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,x-systemd.automount,nofail 0 0
+	
+	//filegroups.prh.pullmanregional.org/groups/EpicReports /home/prefect/EpicReports cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,x-systemd.automount,nofail 0 0
+	
+	//filegroups.prh.pullmanregional.org/groups/EpicReports/CLI/Sources /home/prefect/Sources cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,x-systemd.automount,nofail 0 0
+	
+	//filegroups.prh.pullmanregional.org/groups/Finance/Report Card /home/prefect/ReportCard cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,x-systemd.automount,nofail 0 0
+	
+	//filegroups.prh.pullmanregional.org/groups/finance/CFO/MONTHLY FINANCIAL REPORTING /home/prefect/MonthlyFinancialReporting cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,,x-systemd.automount,nofail 0 0
+
+```
+	
+	
+NOTES: uid can be found using "cat /etc/passwd" and grabbing the User ID for the prefect user. I only mention this if we ever update the user that is handling the gitlab runner jobs. It is currently 1002. 
+Additional resources:
+	
+https://askubuntu.com/questions/1341844/how-do-i-permanently-mount-a-windows-network-share-in-ubuntu#:~:text=CIFS%20Mount%20Steps:%20Install%20cifs-utils,%20create%20a,uid/gid,%20and%20options%20like%20vers=3.0%20and%20nounix
+	
+partitioning - How to mount partition permanently? - Ask Ubuntu
+	
+Test Mounts: Run ``sudo mount -a``. If no output appears, the file is likely correct.
+Validate Entries: Use ``sudo findmnt --verify`` to check for invalid UUIDs, filesystem types, or mount points.
+Verify UUIDs: Run ``lsblk -f ``or ``blkid`` to ensure the UUIDs in /etc/fstab match the actual partition UUIDs.
+Daemon Reload: For systemd-based systems, run ``sudo systemctl daemon-reload`` to update the system manager with the new fstab changes
+
