@@ -1,10 +1,10 @@
 ## Server
 
-View all workflows on the [Github `prh-warehouse` project page](https://github.com/pullmanregional/prh-warehouse/actions). You must be logged in view logs.
+View all workflows on the [Gitlab `prh-warehouse` project page](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines). You must be logged in view logs.
 
 ## Runners
 
-[Self-hosted GitHub Actions runners](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) are deployed in the local data center. We currently use two [daemonized systemd services](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application) that are [configured to the project](https://github.com/pullmanregional/prh-warehouse/settings/actions/runners).
+[Self-hosted Gitlab Runners](https://docs.gitlab.com/runner/) are deployed in the local data center. We currently use [daemonized systemd services](https://docs.gitlab.com/runner/install/linux-repository/) that are [configured to the project](https://gitlab.com/pullmanregional/prh-warehouse/-/settings/ci_cd#js-runners-settings).
 
 ### Initial setup
 
@@ -45,32 +45,40 @@ View all workflows on the [Github `prh-warehouse` project page](https://github.c
   sudo systemctl daemon-reload 
   
   ```
-- Install runner. Go to the [GitHub project's Settings > Actions > Runners](https://github.com/pullmanregional/prh-warehouse/settings/actions/runners). Click `New self-hosted runner`, and follow the instructions.
-
+- Install runner. Go to the [Gitlab's documentation](https://docs.gitlab.com/runner/). 
   ```
   # Install runner package
-  mkdir actions-runner-1 && cd actions-runner-1
-  curl -o actions-runner-osx-x64-2.329.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.329.0/actions-runner-osx-x64-2.329.0.tar.gz
-  tar xzf ./actions-runner-osx-x64-2.329.0.tar.gz
+  curl -L "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" -o script.deb.sh
+  less script.deb.sh
+  sudo bash script.deb.sh
+  sudo apt install gitlab-runner
+
+
 
   # Connect runner to project
-  ./config.sh --url https://github.com/pullmanregional/prh-warehouse --token <provided toekn>
+  sudo gitlab-runner register
+  
   ```
+Enter your GitLab URL:
 
-- Create runner service. Follow GitHub's [Configuring the self-hosted runner application as a service](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application) instructions to set up the systemd service.
+For runners on GitLab Self-Managed, use the URL for your GitLab instance. For example, if your project is hosted on gitlab.example.com/yourname/yourproject, your GitLab instance URL is https://gitlab.example.com.
+For runners on GitLab.com, the GitLab instance URL is https://gitlab.com.
+Enter the runner authentication token.
 
-  ```
-  sudo ./svc.sh install prefect
-  sudo ./svc.sh start
-  sudo ./svc.sh status
+Enter a description for the runner.
 
-  # You can also follow the logs using:
-  sudo journalctl -fu actions.runner.pullmanregional-prh-warehouse.<Runner name from installation>.service
-  ```
+Enter the job tags, separated by commas.
 
-- Install **at least two** runner instances. Repeat the "Install runner" and "Create runner service" steps. The main pipeline workflow spawns child workflows and polls for their completion. Polling occupies one the runners while the second runner executes the child workflow.
+Enter an optional maintenance note for the runner.
 
-- Ingest Process Requirements. The GitHub Actions runners execute under the user specified when executing `svc.sh install <user>`.
+Enter the type of [executor](https://docs.gitlab.com/runner/executors/).
+
+To register multiple runners on the same host machine, each with a different configuration, repeat the register command.
+To register the same configuration on multiple host machines, use the same runner authentication token for each runner registration. For more information, see [Reusing a runner configuration](https://docs.gitlab.com/runner/fleet_scaling/#reusing-a-runner-configuration).
+
+- Create runner service. Follow Gitlab's [Configuring runners](https://docs.gitlab.com/ci/runners/configure_runners/) instructions to set up the systemd service.
+
+- Ingest Process Requirements. The Gitlab Runners execute under the user specified when installing the runner. 
 
   These are the current requirements to be installed with `apt-get`:
 
@@ -94,8 +102,8 @@ View all workflows on the [Github `prh-warehouse` project page](https://github.c
 
 ### Create a Workflow
 
-A [GitHub Action workflow](https://docs.github.com/en/actions/get-started/understand-github-actions#workflows) in this project is a scheduled process, like a cron job.
+A [Gitlab Run workflow](https://docs.gitlab.com/user/get_started/get_started_runner/) in this project is a scheduled process, like a cron job.
 
 - Workflow definitions live in the `prh-warehouse` repo
-- View all workflows in the project's [Actions page](https://github.com/pullmanregional/prh-warehouse/actions)
-- Create/update workflows by modifying the YAML files in [.github/workflows](https://github.com/pullmanregional/prh-warehouse/tree/main/.github/workflows). [`pipeline.yml`](https://github.com/pullmanregional/prh-warehouse/blob/main/.github/workflows/pipeline.yml) defines the main data ingest pipeline.
+- View all workflows in the project's [Actions page](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines)
+- Create/update workflows by modifying the YAML file [`.gitlab-ci.yml`](https://gitlab.com/pullmanregional/prh-warehouse/-/ci/editor?branch_name=main) which defines the main data ingest pipeline.
