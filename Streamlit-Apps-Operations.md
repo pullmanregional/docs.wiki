@@ -130,14 +130,14 @@ Copy the output of that file to 1Password or another approved password managemen
 1. Navigate to [build > pipeline schedules](https://gitlab.com/pullmanregional/prh-warehouse/-/pipeline_schedules) and run the warehouse pipeline OR go to [pipelines > new pipeline > Set DATAMARTS to true > and new pipeline](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines). 
    1. If unsuccessful, troubleshoot and fix the pipeline
 1. Assuming this was successful, the next step is to wireup the keys and code on the Hetzner VM.
-1. Streamlit apps are in the private monorepo [pullmanregional/dashboards](https://github.com/pullmanregional/dashboards/tree/main/streamlit)
+1. Streamlit apps are in the private monorepo [pullmanregional/dashboards](https://gitlab.com/pullmanregional/prh-warehouse/-/tree/main)
 1. Create a Gitlab PAT for a user with access to the organization
    1. Go to [User Settings > Access > Personal access tokens > Fine-grained tokens > Generate new token](https://gitlab.com/-/user_settings/personal_access_tokens?state=active&sort=expires_asc)
    1. Set Resource owner to pullmanregional
    1. Add read-only permissions for: Content and Metadata
 1. Checkout with deploy user
    ```
-   git clone https://<user>:<token>@github.com/pullmanregional/dashboards.git prh-dashboards
+   git clone https://<user>:<token>@gitlab.com:pullmanregional/prh-dashboards.git prh-dashboards
    ```
 1. Add prod config and secrets
    ```
