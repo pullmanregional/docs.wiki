@@ -12,7 +12,7 @@ The Pullman Regional Data Warehouse (PRW) implements a data pipeline and front e
 
 ## Operations
 
-- [[Gitlab Actions for Orchestration|(https://github.com/pullmanregional/docs/wiki/Gitlab-Runner-Operations-&-VM-Setup)]]
+- [Gitlab Actions for Orchestration](https://github.com/pullmanregional/docs/wiki/Gitlab-Runner-Operations-&-VM-Setup)
 - [[Ingest|Ingest Operations]]
   - [[Source Data|Ingest Source Data]]
 - [[DB Administration|DB Administration]]
