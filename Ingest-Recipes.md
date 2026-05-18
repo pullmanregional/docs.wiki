@@ -3,19 +3,13 @@
 1. Add a new SQL script to `prw-exporter` to write the data to a file.
 
    ```
-   git clone --recurse-submodules https://github.com/pullmanregional/prw-exporter.git
-   cd prw-exporter/sources/epic/
+   git clone --recurse-submodules https://github.com/pullmanregional/prh-warehouse.git
+   cd export/epic/
 
    # Add a SQL script to sql/
    # Metadata fields can be specified in the comments at the top of the file using key=value.
    # For an example, see sql/availability.sql, which uses "source=clarity" to read from Clarity instead of Caboodle.
    touch sql/table-to-ingest.sql
-   ```
-
-1. Execute the script in GitHub Actions. In prod, trigger one of the [`Export Source - ...` workflows](https://github.com/pullmanregional/prh-warehouse/actions). In dev, run:
-
-   ```
-   bin/sources-dev.sh
    ```
 
 1. Update table definition in `prh-warehouse/prw_common/model/prw_*model.py` to include the new table or columns
@@ -31,8 +25,8 @@ We will use a new Streamlit dashboard as an example application.
 1. Copy the template for a new Streamlit dashboard project
 
    ```
-   git clone --recurse-submodules https://github.com/ pullmanregional/dashboards.git
-   cd dashboards/streamlit
+   git clone --recurse-submodules https://gitlab.com/pullmanregional/prh-dashboards.git
+   cd streamlit
    cp -r template mydashboard
    ```
 
@@ -47,17 +41,12 @@ We will use a new Streamlit dashboard as an example application.
    # Update ingest_datamart to read from the main PRW data warehouse and output the datamart database
    ```
 
-3. Create a GitHub Actions workflow and add it to the main pipeline. In the `prh-warehouse` project:
+3. Create a Gitlab Pipeline step and add it to the main pipeline. In the `prh-warehouse` project:
 
    ```
-   cd .github/workflows
-
-   # Use one of the existing datamart workflows as a template, updating it with the correct project/paths
-   cp datamart-finance.yml datamart-mydashboard.yml
-   vim datamart-mydashboard.yml
-
-   # Update main pipeline workflow to include it. Look for run-ingest-datamarts under jobs.
-   vim pipeline.yml
+   cd ${PRW_HOME} 
+   vim .gitlab-ci.yml
    ```
+Remember you can copy paste your YAML to the editor in a browser to verify that it is syntactically correct before committing it.  
 
-4. Push changes to both the new application and `prh-warehouse` projects. You can now execute the new datamart ingest process on the [GitHub Actions page](https://github.com/pullmanregional/prh-warehouse/actions) and it is also executed as part of the scheduled data ingest pipeline.
+4. Push changes to both the new application and `prh-warehouse` projects. You can now execute all or parts of the ingest process on the [GitHub Actions page](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines) and it is also executed as part of the scheduled data ingest pipeline.
