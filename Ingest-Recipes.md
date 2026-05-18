@@ -49,4 +49,4 @@ We will use a new Streamlit dashboard as an example application.
    ```
 Remember you can copy paste your YAML to the editor in a browser to verify that it is syntactically correct before committing it.  
 
-4. Push changes to both the new application and `prh-warehouse` projects. You can now execute all or parts of the ingest process on the [Gitlab Actions page](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines) and it is also executed as part of the scheduled data ingest pipeline.
+4. Push changes to both the new application and `prh-warehouse` projects. You can now execute all or parts of the ingest process on the [Gitlab Pipeline page](https://gitlab.com/pullmanregional/prh-warehouse/-/pipelines) and it is also executed as part of the scheduled data ingest pipeline.
