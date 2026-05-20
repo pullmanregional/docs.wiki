@@ -1,6 +1,6 @@
 ### Ingest a New Epic Table
 
-1. Add a new SQL script to `prw-exporter` to write the data to a file.
+1. Add a new SQL script to `prh-warehouse/export/sql` to write the data to a file.
 
    ```
    git clone --recurse-submodules https://gitlab.com/pullmanregional/prh-warehouse.git
