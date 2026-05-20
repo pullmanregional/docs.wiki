@@ -136,10 +136,6 @@ You now have a .venv file in the path. Be sure this is true do a `dir` to make s
 
 Now that your .venv is in place. Open your project in VS Code at the root `C:\devtools\prh-warehouse`. 
 
-In your quick access toolbar, enter ">" to get to the "Show and Run Commands >" option. 
-Select: "Python Select Interpreter" 
-Your first time doing this you need to "Enter interpreter path..." and navigate to `C:\devtools\prh-warehouse\ingest\.venv\Scripts\python.exe`
-
 You'll now want to copy the data from our file share locally into C:\devtools\prh-warehouse\data\.
 
 With all of those steps complete it is time to test out locally. 
