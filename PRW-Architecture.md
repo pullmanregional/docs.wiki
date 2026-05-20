@@ -3,7 +3,7 @@
 At a high level, the data warehouse consists a three main components: an ingest process, the warehouse, and front end interfaces. Supporting components include orchestration, validation, monitoring and logging. The [current architecture diagram](https://drive.google.com/file/d/1Wa9pcrtSHO6Ker1VGj-Ab4HYA98e1nt-/view?usp=drive_link) provides an overview of the system.
 
 <details><summary>Component Diagram</summary>
-<img width="943" alt="PRH Warehouse Architecture" src="https://github.com/user-attachments/assets/2a3fd7bb-64aa-4737-87a6-66b45be7ab7e" />
+<img width="943" alt="PRH Warehouse Architecture" src="https://github.com/user-attachments/assets/cb796b79-b1c7-4572-967f-8c0413e4173b" />
 </details>
 <details><summary>Data Flow Diagram</summary>
 <h3>Data Flow</h3>
