@@ -4,6 +4,7 @@ The Pullman Regional Data Warehouse (PRW) implements a data pipeline and front e
 
 - [[Architecture|PRW Architecture]]
 - [[Ingest|Ingest Design]]
+- [[Metrics Repository|HUGO ‐ Webstatic ‐ Metrics Site]]
 
 ## Development
 
@@ -12,9 +13,10 @@ The Pullman Regional Data Warehouse (PRW) implements a data pipeline and front e
 
 ## Operations
 
-- [Gitlab Actions for Orchestration](https://github.com/pullmanregional/docs/wiki/Gitlab-Runner-Operations-&-VM-Setup)
+- [[GitLab CI/CD for Orchestration|Gitlab Runner Operations & VM Setup]]
 - [[Ingest|Ingest Operations]]
   - [[Source Data|Ingest Source Data]]
 - [[DB Administration|DB Administration]]
 - [[Streamlit Apps|Streamlit Apps Operations]]
 - [[Authentication with OAuth2|OAuth2 Configuration]]
+- [[Server Management|The sysadmin‐ing]]
