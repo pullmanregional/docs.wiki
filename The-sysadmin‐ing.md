@@ -4,12 +4,12 @@
 
 # Our VMs and Config details
 
-## Financial Dashboard VM
+## Internal VM
 This is an Ubuntu VM that is hosted in PRH's data center. It does not have a public IP address, so you have to be on the PRH network to access it. Contrary to its name this VM does not host the dashboards. 
 
 Links:
 * Gitlab is connected to the Gitlab Runner to execute the pipeline.
-* File shares are connected via the service account `svc-smb-finvm`. 
+* File shares are connected via a service account.
 * SCP via SFTP to the Hetzner VM
 * SSH for Data Analytics and IT to access
 * XRDP for remote desktop access
@@ -18,14 +18,14 @@ Links:
 Point of contact if something appears to have failed with the VM:
 * PRH IT, Rob Bruner/Chris Jensen
 
-## Hetzner VM
-This is an Ubuntu VM that is used to host our website. It is a VM hosted by Hetzner. 
+## Public VM
+This is an Ubuntu VM that is used to host our website. It is a cloud hosed VM. 
 
 Links:
 * SSH for Data Analytics Access
 * Port 443 for HTTPS access to sites. Port 80 redirected to 443. 
-* SFTP for webstatic user. 
-* GIT access to `git pull` the deploy user's files for streamlit and node
+* SFTP for static web content. 
+* GIT access to `git pull` the deployment user's files for streamlit and node
 
 Point of contact if SSH isn't working or something else has gone wrong:
 * Jonathan Lee
@@ -40,27 +40,25 @@ In order to reboot run:
 `sudo reboot`
 
 # Special Things to know
-## Hetzner VM Reboot Script
-The deploy user has a script that is supposed to restart all dashboards after a reboot. 
+## VM Reboot Script
+The deployment user has a script that is supposed to restart all dashboards after a reboot. 
 The script can be found in:
-`/home/deploy/post_reboot_dashboard_start.sh`
+`~/post_reboot_dashboard_start.sh`
 Crontab is used to define the reboot:
 `sudo su - deploy`
 `crontab -e`
-You will see the line: `@reboot sleep 15 && bash -l -c 'bash /home/deploy/post_reboot_dashboard_start.sh >> /home/deploy/reboot_dashboard.log 2>&1'`
+You will see the line: `@reboot sleep 15 && bash -l -c 'bash ~/post_reboot_dashboard_start.sh >> ~/reboot_dashboard.log 2>&1'`
 When the system is rebooted this is triggered. 
-It will log the output to `/home/deploy/reboot_dashboard.log`. 
+It will log the output to `~/reboot_dashboard.log`. 
 
 In the event dashboards do not come back after rebooting the Hetzner VM please run these commands:
-`sudo su - deploy`
-`bash /home/deploy/post_reboot_dashboard_start.sh `
+`sudo su - ...`
+`bash ~/post_reboot_dashboard_start.sh `
 If that does not work troubleshoot but also let someone else on the team know so they can assist and troubleshooting. 
 
 ## Hetzner VM Nginx Config 
 If you need to look at or edit the Nginx Config it is located at:
-`/etc/nginx/sites-available/dashboards-https-proxy`
-Edit it with your preferred editor such as vim. 
-`vim /etc/nginx/sites-available/dashboards-https-proxy`
+`/etc/nginx/sites-available/`
 This command tests the config file for errors:
 `nginx -t`
 This command can be used to reload nginx:
@@ -69,28 +67,26 @@ This command can be used to reload nginx:
 Error and access logs for troubleshooting or auditing can be found at:
 `/var/log/nginx/`
 
-##Hetzner SSH Webstatic
-The **Public ** key for webstatic user can be found at /home/webstatic/.ssh/authorized_keys.
-The Private key is base64 encoded as a private variable in Gitlab so the pipeline can SSH to deliver the static HTML files. 
+##SSH for static web content
+The **Public** key for webstatic user can be found at ~/.ssh/authorized_keys.
+The Private key is encoded in Gitlab so the pipeline can SSH to deliver the static HTML files. 
 
 ## Random links to more Special things to know OR Devops related items that are tied to the VMs
 
-### Hetzner OAuth
+### OAuth
 https://github.com/pullmanregional/docs/wiki/OAuth2-Configuration
-### Hetzner Streamlit Config
+### Streamlit Config
 https://github.com/pullmanregional/docs/wiki/Streamlit-Apps-Operations
-### Financial Dashboard VM Gitlab Runner Config
+### Gitlab Runner Config
 https://github.com/pullmanregional/docs/wiki/Gitlab-Runner-Operations-&-VM-Setup
 
 
 
-### Financial Dashboard VM Permanent File Mounts:
-svc-smb-finvm - putting the service account here as a searchable breadcrumb
-
+### VM Permanent File Mounts:
 Permanent Mounts (``/etc/fstab``)
 Manual mounts disappear after a reboot. To make a mount persistent, you must add an entry to the /etc/fstab file. 
 
-This covers the details of the permanent file mounts for the FinanceVM
+This covers the details of the permanent file mounts for the VM
 
 `` /home/prefect/.smbcredentials``
 	Credentials are located in ``/home/prefect/.smbcredentials``
