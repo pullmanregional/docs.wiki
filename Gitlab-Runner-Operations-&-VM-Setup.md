@@ -18,21 +18,18 @@ View all workflows on the [Gitlab `prh-warehouse` project page](https://gitlab.c
   ```
   sudo apt-get install cifs-utils
 
-  #contains the username, password, and domain for the connection to the file share(s). 
-  /home/prefect/.smbcredentials 
-
-  #on the .smbcredentials file to limit the scope of access to the prefect user.
-  chmod 600  
+  #after setting up cifs-utils, set up credentials per current recommendations, ensuring correct permissions
+  #create mount point
   mkdir /home/prefect/<mount-point-for-share>
 
-  #find the user ID of the prefect user. Currently 1002. 
+  #find the user ID of the prefect user
   cat /etc/passwd 
 
   #make a backup of the /etc/fstab for rollback if needed
   sudo cp /etc/fstab /etc/fstab.bak 
   sudo vim /etc/fstab
   # update the fstab file with this; update the paths and the user ids. 
-  //filegroups.prh.pullmanregional.org/groups/Dashboard /home/prefect/Dashboard cifs credentials=/home/prefect/.smbcredentials,iocharset=utf8,uid=1002,gid=1002,x-systemd.automount,nofail 0 0
+  //filegroups.prh.pullmanregional.org/groups/Dashboard /home/prefect/Dashboard cifs credentials=<credentials-file>,iocharset=utf8,uid=<prefect UID>,gid=<prefect GID>,x-systemd.automount,nofail 0 0
 
   #Verify updates are working and reload
   # to test the new mounts
@@ -53,28 +50,10 @@ View all workflows on the [Gitlab `prh-warehouse` project page](https://gitlab.c
   sudo bash script.deb.sh
   sudo apt install gitlab-runner
 
-
-
   # Connect runner to project
   sudo gitlab-runner register
   
   ```
-Enter your GitLab URL:
-
-For runners on GitLab Self-Managed, use the URL for your GitLab instance. For example, if your project is hosted on gitlab.example.com/yourname/yourproject, your GitLab instance URL is https://gitlab.example.com.
-For runners on GitLab.com, the GitLab instance URL is https://gitlab.com.
-Enter the runner authentication token.
-
-Enter a description for the runner.
-
-Enter the job tags, separated by commas.
-
-Enter an optional maintenance note for the runner.
-
-Enter the type of [executor](https://docs.gitlab.com/runner/executors/).
-
-To register multiple runners on the same host machine, each with a different configuration, repeat the register command.
-To register the same configuration on multiple host machines, use the same runner authentication token for each runner registration. For more information, see [Reusing a runner configuration](https://docs.gitlab.com/runner/fleet_scaling/#reusing-a-runner-configuration).
 
 - Create runner service. Follow Gitlab's [Configuring runners](https://docs.gitlab.com/ci/runners/configure_runners/) instructions to set up the systemd service.
 
