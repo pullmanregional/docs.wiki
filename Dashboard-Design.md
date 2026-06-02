@@ -6,7 +6,13 @@ Contact for guidance on design - Robert Jackson
 Wherever possible in charts and graphs or backgrounds utilize color gradients provided by marketing. 
 This keeps coloring/styling consistent across dashboards/metrics.
 
-Rob will provide us with the color gradient, and we will put the exact color details <here> once we get them.  
+```
+R: 6 G: 93 B: 48 
+R: 70 G: 131 B: 87 
+R: 129 G: 177 B: 65 
+R: 141 G: 197 B: 152 
+R: 78 G: 175 B: 91  
+```
 
 ## Font - Futura 
 PRH utilized Futura font for all of their designs and marketing materials. 
