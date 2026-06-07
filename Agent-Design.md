@@ -68,7 +68,7 @@ On generation or execution errors, `chat()` returns `Response(type="error")`.
 ## Data Flow
 
 <details open><summary>Diagram</summary>
-<img alt="Agent pipeline" src="img/agent-pipeline.svg" />
+<img height="300" alt="Agent pipeline" src="img/agent-pipeline.svg" />
 </details>
 
 `chat()` runs this loop:
@@ -91,7 +91,7 @@ The schema is large, so the entire system prompt containing the schema is cached
 Generated code is executed by `chat()` in a worker process using `multiprocessing` / `spawn`.
 
 <details open><summary>Diagram</summary>
-<img alt="Execution sandbox" src="img/agent-sandbox.svg" />
+<img width="800" alt="Execution sandbox" src="img/agent-sandbox.svg" />
 </details>
 
 Each process opens its own read-only SQLite connection, builds a limited environment (`pd`, `np`, and a function `execute_sql_query(sql) -> DataFrame`), runs the code, and puts the result on a queue. The parent reads the result off the queue and joins the process. A worker that exceeds the timeout or dies gets `terminate()` / `kill()` and results in a timeout error.
