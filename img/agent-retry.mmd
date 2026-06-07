@@ -1,0 +1,22 @@
+%% Render with: npx @mermaid-js/mermaid-cli -i img/agent-retry.mmd -o img/agent-retry.svg -b white
+flowchart LR
+    subgraph hist["Prior turns"]
+        H1["user: prior question"]
+        H2["assistant: prior reply (JSON)"]
+    end
+
+    subgraph latest["This turn"]
+        U["user: generate_code.j2<br/>(question + output type)"]
+    end
+
+    subgraph replay["Replayed failed attempts"]
+        A1["assistant: failed reply (JSON)"]
+        C1["user: correct_error.j2<br/>or correct_output_type.j2"]
+        A2["assistant: next failed reply"]
+        C2["user: correction..."]
+    end
+
+    hist --> latest --> replay --> LLM["Anthropic messages.parse()"]
+
+    classDef grp fill:#f2f7ee,stroke:#81b141,color:#000
+    class hist,latest,replay grp
