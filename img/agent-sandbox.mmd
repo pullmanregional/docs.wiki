@@ -1,0 +1,21 @@
+%% Render with: npx @mermaid-js/mermaid-cli -i img/agent-sandbox.mmd -o img/agent-sandbox.svg -b white
+sequenceDiagram
+    participant P as Parent (chat)
+    participant Q as Queue
+    participant W as Worker (spawn)
+
+    P->>W: start process(code, db_path)
+    activate W
+    W->>W: open sqlite file:<db>?mode=ro
+    W->>W: build env w/ pd, np, execute_sql_query()
+    W->>W: exec(code, env)
+    W->>Q: put ExecOutcome
+    deactivate W
+    Q-->>P: get(timeout = remaining_ms)
+
+    alt outcome arrives in time
+        P->>W: join, hard-kill if it lingers
+    else timeout / worker died
+        P->>W: terminate() then kill()
+        Note over P: ExecOutcome.failure("timed out")
+    end

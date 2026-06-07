@@ -5,6 +5,7 @@ The Pullman Regional Data Warehouse (PRW) implements a data pipeline and front e
 - [[Architecture|PRW Architecture]]
 - [[Ingest|Ingest Design]]
 - [[Metrics Repository|HUGO ‐ Webstatic ‐ Metrics Site]]
+- [[Agent Library|Agent Design]]
 
 ## Development
 

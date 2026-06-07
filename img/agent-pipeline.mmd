@@ -1,0 +1,22 @@
+%% Render with: npx @mermaid-js/mermaid-cli -i img/agent-pipeline.mmd -o img/agent-pipeline.svg -b white
+flowchart TD
+    Q["User question +<br/>conversation history"] --> SYS["Render system prompt<br/>(schema_desc from _kv)"]
+    SYS --> GEN["llm.generate()<br/>Anthropic structured output"]
+    GEN --> REPLY["LlmReplyWithCode<br/>text + type + code"]
+    REPLY --> CLEAN["cleaner.clean_code()<br/>AST safety pass"]
+    CLEAN --> EXEC["executor.run_code()<br/>spawned worker process"]
+    EXEC --> CHECK{"result matches<br/>output type?"}
+    CHECK -- yes --> RESP["Response<br/>text + result + code + messages"]
+
+    GEN -. "API / parse error" .-> RETRY
+    CLEAN -. "CodeSecurityError" .-> RETRY
+    EXEC -. "runtime error" .-> RETRY
+    CHECK -. "no" .-> RETRY
+
+    RETRY["Append failure,<br/>replay to model"] --> GEN
+    RETRY -. "retries exhausted<br/>or timeout" .-> ERR["Response (type=error)"]
+
+    classDef good fill:#81b141,stroke:#065d30,color:#fff
+    classDef bad fill:#d9d9d9,stroke:#777,color:#000
+    class RESP good
+    class ERR,RETRY bad
