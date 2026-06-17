@@ -34,7 +34,8 @@ This dashboard can be found in our file share in Dashboard\Tableau, it may be mo
 * Charges - Line by line transactions are pulled into the warehouse. We then aggregate them by Post Date, Department, and Sum the total. 
 * Aged Accounts Receivables - We have this data pulled in regularly every day into the warehouse. We are taking the Average Total Accounts and Amount. By aged days grouped by Month. This gets us the average running total for the month. 
   * We could get down to a daily level detail here, but it would mismatch the other data.
-* Denials - These are defined in the database and associated with a department. Denials come in two types, claim denial, and line level denial. Claim denial we are looking back to the claim line items that were denied finding the associated departments. Line level has a department associated but it is unclear where this department field is coming from. It appears it is an automated matching process that occurs with the original charge line. So there is some method of back tracking from denials to charges, which would imply that payments likely backtrack too but it is unclear how and where.  
+* Denials - These are defined in the database and associated with a department. Denials come in two types, claim denial, and line level denial. Claim denial we are looking back to the claim line items that were denied finding the associated departments. Line level has the charge department associated.
+* Payments - We are looking for all payments that have come into Epic. 
 
 # Internal Flow
 
@@ -49,7 +50,7 @@ This dashboard can be found in our file share in Dashboard\Tableau, it may be mo
   * For those without line level detail we are attributing the percentage of charges posted to a HAR by a department * denial amount. 
     * At time of writing this is roughly 25% of denial dollars. 
 * Payments
-  * Payments do not have a direct link back to charge department. What we are doing instead is looking a the percentage of charges posted to a HAR by a department and multiplying the payment by that to get a dollar figure by department. It was noted that this is imperfect as some charges are low such as a bed may be charged at a low rate but medicare has a higher flat rate they pay. Or labs might charge some amount and be completely denied however are being attributed some percentage of the payment. Ideally we will find a way to link this back clearly but currently by using Hosptial Billing after Charges hit the Hospital Account the department becomes the business office. 
+  * Payments do not have a direct link back to charge department. What we are doing instead is looking a the percentage of charges posted to a HAR by a department and multiplying the payment by that to get a dollar figure by department. It was noted that this is imperfect as some charges are low such as a bed may be charged at a low rate but medicare has a higher flat rate they pay. Or labs might charge some amount and be completely denied however are being attributed some percentage of the payment. Ideally we will find a way to link this back clearly but currently by using Hospital Billing after Charges hit the Hospital Account the department becomes the business office. 
 
 All of those produce csv files of data for tableau to use currently.
 
