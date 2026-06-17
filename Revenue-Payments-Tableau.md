@@ -8,6 +8,8 @@ Visit -> One or many Encounters (Often one) -> Department Charges Posted to Hosp
 1. Second Coverage can be: Contractually Adjusted, Denied, Paid.
 1. Self-Pay is the last bucket. Any remainder gets billed to the Patient/Liable party for the visit. 
 
+<img width="618" height="650" alt="PaymentsRevenueDataflow" src="https://github.com/user-attachments/assets/4839b710-b726-4fc9-94d1-200230d7f276" />
+
 ## Epic's helper guides:
 [COG230 Revenue Data Model](https://galaxy.epic.com/?#Browse/page=8400!68!240!3785569,3785578,100205398,100205409&from=Galaxy-Redirect)
 
@@ -22,6 +24,7 @@ Visit -> One or many Encounters (Often one) -> Department Charges Posted to Hosp
 * Aged Accounts Receivables - We have this data pulled in regularly every day into the warehouse. We are taking the Average Total Accounts and Amount. By aged days grouped by Month. This gets us the average running total for the month. 
   * We could get down to a daily level detail here, but it would mismatch the other data.
 * Denials - These are defined in the database and associated with a department. Denials come in two types, claim denial, and line level denial. Claim denial we are looking back to the claim line items that were denied finding the associated departments. Line level has a department associated but it is unclear where this department field is coming from.
+
 
 # Internal Flow
 
