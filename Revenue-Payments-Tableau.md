@@ -8,7 +8,7 @@ Visit -> One or many Encounters (Often one) -> Department Charges Posted to Hosp
 1. Second Coverage can be: Contractually Adjusted, Denied, Paid.
 1. Self-Pay is the last bucket. Any remainder gets billed to the Patient/Liable party for the visit. 
 
-<img width="618" height="650" alt="PaymentsRevenueDataflow" src="https://github.com/user-attachments/assets/4839b710-b726-4fc9-94d1-200230d7f276" />
+<img width="618" height="650" alt="PaymentsRevenueDataflow" src="https://github.com/user-attachments/assets/6a4f8f32-1c75-47d7-90f7-fd5a13f3bb0f" />
 
 ## Epic's helper guides:
 [COG230 Revenue Data Model](https://galaxy.epic.com/?#Browse/page=8400!68!240!3785569,3785578,100205398,100205409&from=Galaxy-Redirect)
