@@ -39,12 +39,12 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    sudo apt install nginx
    sudo vim /etc/nginx/streamlit-proxy-headers.conf             # see contents below
    sudo vim /etc/nginx/sites-available/streamlit-https-proxy    # see contents below
-   sudo vim /etc/nginx/sites-available/dashboard-https-proxy  
+   sudo vim /etc/nginx/sites-available/dashboards-https-proxy  
    sudo chmod 644 /etc/nginx/sites-available/streamlit-https-proxy
 
    # Verify the nginx config, and enable the reverse proxy
    nginx -t
-   sudo ln -s /etc/nginx/sites-available/dashboard-https-proxy /etc/nginx/sites-enabled
+   sudo ln -s /etc/nginx/sites-available/dashboards-https-proxy /etc/nginx/sites-enabled
    systemctl restart nginx
    ```
 
