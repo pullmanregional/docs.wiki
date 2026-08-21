@@ -39,11 +39,12 @@ Streamlit apps are deployed on a VPS behind a HTTPS proxy. See [this article](ht
    sudo apt install nginx
    sudo vim /etc/nginx/streamlit-proxy-headers.conf             # see contents below
    sudo vim /etc/nginx/sites-available/streamlit-https-proxy    # see contents below
+   sudo vim /etc/nginx/sites-available/dashboard-https-proxy  
    sudo chmod 644 /etc/nginx/sites-available/streamlit-https-proxy
 
    # Verify the nginx config, and enable the reverse proxy
    nginx -t
-   sudo ln -s /etc/nginx/sites-available/streamlit-https-proxy /etc/nginx/sites-enabled
+   sudo ln -s /etc/nginx/sites-available/dashboard-https-proxy /etc/nginx/sites-enabled
    systemctl restart nginx
    ```
 
@@ -142,6 +143,9 @@ Copy the output of that file to 1Password or another approved password managemen
 1. Add prod config and secrets
    ```
    cd prh-dashboards/streamlit/<app>
+   touch streamlit.pid
+   touch nohup.out
+   chmod 664 nohup.out streamlit.pid 2>/dev/null || true
    mkdir .streamlit
    cp config.prod.toml .streamlit/config.toml
    touch .streamlit/secrets.toml && chmod 600 .streamlit/secrets.toml
